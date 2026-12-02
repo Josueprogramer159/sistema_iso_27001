@@ -114,6 +114,7 @@ function renderControls() {
             else if (typeof getChecklistProgress === "function") {
               const checklistProgress = getChecklistProgress(control.code);
               if (checklistProgress && checklistProgress.total > 0) {
+                // Control con checklist: mostrar % del checklist
                 progressBar = `
                   <div class="control-checklist-progress" title="${checklistProgress.completed}/${checklistProgress.total} tareas completadas">
                     <div class="checklist-progress-bar" style="width: ${checklistProgress.percentage}%"></div>
@@ -121,12 +122,29 @@ function renderControls() {
                   </div>
                 `;
               } else {
-                // Sin checklist: mostrar 0% o basado en si tiene datos guardados
-                const hasData = records[control.code] ? 50 : 0;
+                // Control sin checklist: calcular % basado en datos y validez
+                const record = records[control.code];
+                let percentage = 0;
+                
+                if (record) {
+                  // Tiene datos guardados: evaluar si está bien completado
+                  if (record.draft) {
+                    percentage = 25; // Borrador
+                  } else if (record.cooperative && record.owner && record.status && record.status !== "Sin evaluar") {
+                    percentage = 75; // Datos principales completos
+                  } else if (record.cooperative && record.owner) {
+                    percentage = 50; // Datos básicos completos
+                  } else {
+                    percentage = 25; // Datos incompletos
+                  }
+                } else {
+                  percentage = 0; // Sin datos
+                }
+                
                 progressBar = `
-                  <div class="control-checklist-progress" title="${hasData}% avance">
-                    <div class="checklist-progress-bar" style="width: ${hasData}%"></div>
-                    <span class="checklist-progress-text">${hasData}%</span>
+                  <div class="control-checklist-progress" title="${percentage}% avance">
+                    <div class="checklist-progress-bar" style="width: ${percentage}%"></div>
+                    <span class="checklist-progress-text">${percentage}%</span>
                   </div>
                 `;
               }

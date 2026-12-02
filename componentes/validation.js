@@ -182,8 +182,8 @@ persist = function () {
     if (currentControl && typeof getControlChecklist === "function" && typeof toggleAllTasks === "function") {
       const checklist = getControlChecklist(currentControl.code);
       if (checklist) {
-        // Marcar todas las tareas automáticamente al guardar válido
-        toggleAllTasks(currentControl.code, true, true); // true = silent (sin toast)
+        // Marcar todas las tareas automáticamente al guardar válido (silent = true)
+        toggleAllTasks(currentControl.code, true, true);
       }
     }
     

@@ -42,11 +42,11 @@ function validateValues(values) {
       errors[key] = "Introduce un número entero de 0 a 999.";
     else if (
       NAME_FIELDS.has(key) &&
-      (!/^[\p{L}\p{M} .’'\-]+$/u.test(value) ||
+      (!/^[\p{L}\p{M} .’'\-()]+$/u.test(value) ||
         value.replace(/[^\p{L}]/gu, "").length < 3)
     )
       errors[key] =
-        "Usa solo letras, espacios, puntos, apóstrofos o guiones para el nombre.";
+        "Usa solo letras, espacios, puntos, apóstrofos, guiones o paréntesis para el nombre.";
     else if (type === "textarea" && value.length < 15)
       errors[key] = "Describe este campo con al menos 15 caracteres.";
     else if (
@@ -97,7 +97,7 @@ function configureValidation() {
       if (key === "deadline" && values.date) el.min = values.date;
     }
     if (NAME_FIELDS.has(key)) {
-      el.pattern = "[\\p{L}\\p{M} .’'\\-]+";
+      el.pattern = "[\\p{L}\\p{M} .’'\\-()]+";
       el.autocomplete = "name";
     }
     if (key === "revision") {
@@ -254,7 +254,7 @@ document.getElementById("closeForm").onclick = closeControl;
 
 // Stop invalid typing and pasting, and still validate saved/programmatic values.
 function allowedTypedValue(field, value) {
-  if (NAME_FIELDS.has(field.name)) return /^[\p{L}\p{M} .’'\-]*$/u.test(value);
+  if (NAME_FIELDS.has(field.name)) return /^[\p{L}\p{M} .’'\-()]*$/u.test(value);
   if (field.name === "revision") return /^\d*$/.test(value);
   return true;
 }

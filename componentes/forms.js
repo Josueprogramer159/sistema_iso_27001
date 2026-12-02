@@ -98,8 +98,16 @@ function renderControls() {
   document.getElementById("controlList").innerHTML = items.length
     ? items
         .map(
-          ({ control, theme, state }) =>
-            `<button type="button" class="control-entry state-${state}" data-code="${safe(control.code)}" data-state="${state}"><span class="control-code">${control.code}</span><span class="control-name">${safe(control.title)}</span><span class="control-theme"><i style="background:${theme.color}"></i>${safe(theme.short)}</span><span class="control-state">${state === "completa" ? "Completa" : state === "borrador" ? "Borrador" : state === "guardada" ? "Guardada" : "Abrir"}</span></button>`,
+          ({ control, theme, state }) => {
+            const checklistProgress = typeof getChecklistProgress === "function" ? getChecklistProgress(control.code) : null;
+            const checklistBar = checklistProgress && checklistProgress.total > 0 ? `
+              <div class="control-checklist-progress" title="${checklistProgress.completed}/${checklistProgress.total} tareas completadas">
+                <div class="checklist-progress-bar" style="width: ${checklistProgress.percentage}%"></div>
+                <span class="checklist-progress-text">${checklistProgress.percentage}%</span>
+              </div>
+            ` : "";
+            return `<button type="button" class="control-entry state-${state}" data-code="${safe(control.code)}" data-state="${state}"><span class="control-code">${control.code}</span><span class="control-name">${safe(control.title)}</span><span class="control-theme"><i style="background:${theme.color}"></i>${safe(theme.short)}</span>${checklistBar}<span class="control-state">${state === "completa" ? "Completa" : state === "borrador" ? "Borrador" : state === "guardada" ? "Guardada" : "Abrir"}</span></button>`;
+          }
         )
         .join("")
     : '<div class="empty-state">Ningún control coincide con la búsqueda o el filtro.</div>';
@@ -120,6 +128,12 @@ function openControl(code) {
     ([key, label, type, choices]) =>
       `<label class="field ${type === "textarea" ? "wide" : ""}" for="field-${key}">${label}${type === "textarea" ? `<textarea id="field-${key}" name="${key}">${safe(r[key])}</textarea>` : type === "select" ? `<select id="field-${key}" name="${key}">${choices.map((choice) => `<option ${choice === (r[key] || choices[0]) ? "selected" : ""}>${safe(choice)}</option>`).join("")}</select>` : `<input id="field-${key}" name="${key}" type="${type}" value="${safe(r[key])}">`}</label>`,
   ).join("");
+  
+  // Renderizar checklist si existe para este control
+  if (typeof renderChecklistUI === "function" && getControlChecklist(code)) {
+    renderChecklistUI(code);
+  }
+  
   dirty = false;
   setText(
     "saveStatus",
@@ -191,6 +205,9 @@ function downloadJson(payload, name) {
 }
 function closeControl() {
   if (dirty && !persist()) return;
+  if (typeof resetChecklistContainer === "function") {
+    resetChecklistContainer();
+  }
   dialog.close();
   if (lastFocus?.isConnected) lastFocus.focus();
 }

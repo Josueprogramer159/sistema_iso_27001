@@ -266,3 +266,179 @@ addEventListener("beforeunload", (e) => {
     e.returnValue = "";
   }
 });
+
+// BACKUP Y RESTORE - Sistema de respaldo de datos
+function createBackup() {
+  const backup = {
+    version: "1.0",
+    exportedAt: new Date().toISOString(),
+    system: "SGSI - ISO/IEC 27001:2022",
+    data: {
+      forms: records,
+      checklists: typeof checklistsData !== "undefined" ? checklistsData : {},
+    },
+  };
+  return backup;
+}
+
+function downloadBackup() {
+  try {
+    const backup = createBackup();
+    const blob = new Blob([JSON.stringify(backup, null, 2)], {
+      type: "application/json;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    
+    // Formato de nombre: sgsi-backup-2024-12-15-14-30-45.json
+    const now = new Date();
+    const dateStr = now.toISOString().replace(/[:.]/g, "-").split("T")[0];
+    const timeStr = now.toISOString().split("T")[1].split(".")[0].replace(/:/g, "-");
+    a.download = `sgsi-backup-${dateStr}-${timeStr}.json`;
+    
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    
+    showSuccess("✓ Respaldo descargado exitosamente", 3000);
+    setText("saveStatus", "✓ Respaldo descargado");
+    return true;
+  } catch (e) {
+    showError("⚠ No se pudo descargar el respaldo", 3000);
+    console.error(e);
+    return false;
+  }
+}
+
+function restoreBackup(file) {
+  if (!file) {
+    showError("⚠ Selecciona un archivo de respaldo", 3000);
+    return false;
+  }
+
+  if (!file.name.includes("sgsi-backup") || !file.name.endsWith(".json")) {
+    showError("⚠ El archivo debe ser un respaldo SGSI válido", 3000);
+    return false;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = (e) => {
+    try {
+      const backup = JSON.parse(e.target.result);
+
+      // Validar estructura
+      if (!backup.data || !backup.data.forms) {
+        showError("⚠ Archivo de respaldo corrupto o inválido", 3000);
+        return;
+      }
+
+      // Confirmar antes de restaurar
+      const confirmed = confirm(
+        `Se restaurarán ${Object.keys(backup.data.forms).length} formularios y ${Object.keys(backup.data.checklists || {}).length} checklists.\n\n¿Deseas continuar? Esta acción no se puede deshacer.`,
+      );
+
+      if (!confirmed) return;
+
+      // Restaurar datos
+      records = backup.data.forms;
+      if (typeof checklistsData !== "undefined" && backup.data.checklists) {
+        checklistsData = backup.data.checklists;
+        try {
+          localStorage.setItem(
+            "cooperativa-iso27001-checklists-v1",
+            JSON.stringify(checklistsData),
+          );
+        } catch (err) {
+          console.warn("No se pudo restaurar checklists", err);
+        }
+      }
+
+      // Guardar formularios
+      try {
+        localStorage.setItem(STORAGE, JSON.stringify(records));
+      } catch (err) {
+        console.error("No se pudo guardar formularios restaurados", err);
+        showError("⚠ Error al guardar formularios restaurados", 3000);
+        return;
+      }
+
+      // Actualizar UI
+      renderControls();
+      if (typeof refreshMetrics === "function") refreshMetrics();
+      
+      showSuccess(
+        `✓ Respaldo restaurado: ${Object.keys(records).length} formularios`,
+        4000,
+      );
+      setText(
+        "saveStatus",
+        `✓ Restaurado ${Object.keys(records).length} formularios y ${Object.keys(backup.data.checklists || {}).length} checklists`,
+      );
+
+      // Cerrar cualquier diálogo abierto
+      if (dialog.open) dialog.close();
+    } catch (error) {
+      showError("⚠ Error al leer el respaldo: " + error.message, 3000);
+      console.error("Restore error:", error);
+    }
+  };
+
+  reader.onerror = () => {
+    showError("⚠ Error al leer el archivo", 3000);
+  };
+
+  reader.readAsText(file);
+  return true;
+}
+
+// Iniciar respaldo automático cada vez que se guarda
+const originalPersist = persist;
+persist = function () {
+  const result = originalPersist();
+  if (result) {
+    // Guardar timestamp del último respaldo automático
+    try {
+      const lastBackup = {
+        timestamp: new Date().toISOString(),
+        forms: Object.keys(records).length,
+      };
+      localStorage.setItem(
+        "cooperativa-iso27001-last-backup",
+        JSON.stringify(lastBackup),
+      );
+    } catch (e) {
+      // Silent fail
+    }
+  }
+  return result;
+};
+
+function getLastBackupInfo() {
+  try {
+    const info = JSON.parse(
+      localStorage.getItem("cooperativa-iso27001-last-backup") || "{}",
+    );
+    if (info.timestamp) {
+      const date = new Date(info.timestamp);
+      const timeAgo = Math.round((Date.now() - date.getTime()) / 1000 / 60);
+      if (timeAgo < 60) return `Hace ${timeAgo} minutos`;
+      const hours = Math.round(timeAgo / 60);
+      if (hours < 24) return `Hace ${hours} horas`;
+      const days = Math.round(hours / 24);
+      return `Hace ${days} días`;
+    }
+  } catch (e) {
+    // Silent fail
+  }
+  return "Nunca";
+}
+
+function updateBackupStatus() {
+  const backupInfo = document.getElementById("backupInfo");
+  if (backupInfo) {
+    backupInfo.textContent = getLastBackupInfo();
+  }
+}

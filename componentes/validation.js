@@ -12,6 +12,12 @@ function todayLocal() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+
+// Helper para detectar repetición excesiva
+function hasExcessiveRepetition(str, minReps = 5) {
+  return new RegExp(`(.)\\1{${minReps - 1},}`, 'u').test(str);
+}
+
 function validateValues(values) {
   const errors = {};
   const na = values.applicability === "No aplica";
@@ -40,16 +46,24 @@ function validateValues(values) {
         errors[key] = "Introduce una fecha real entre 2000 y 2100.";
     } else if (key === "revision" && !/^\d{1,3}$/.test(value))
       errors[key] = "Introduce un número entero de 0 a 999.";
-    else if (
-      NAME_FIELDS.has(key) &&
-      (!/^[\p{L}\p{M} .’'\-()]+$/u.test(value) ||
-        value.replace(/[^\p{L}]/gu, "").length < 3)
-    )
-      errors[key] =
-        "Usa solo letras, espacios, puntos, apóstrofos, guiones o paréntesis para el nombre.";
-    else if (type === "textarea" && value.length < 15)
-      errors[key] = "Describe este campo con al menos 15 caracteres.";
-    else if (
+    else if (NAME_FIELDS.has(key)) {
+      // Validación mejorada: ≥5 letras válidas, sin repetición excesiva
+      const nameValue = value.replace(/[^\p{L}\p{M}]/gu, "");
+      if (nameValue.length < 5) {
+        errors[key] = "El nombre debe tener al menos 5 letras válidas.";
+      } else if (!/^[\p{L}\p{M} .''\-()]+$/u.test(value)) {
+        errors[key] = "Usa solo letras, espacios, puntos, apóstrofos, guiones o paréntesis.";
+      } else if (hasExcessiveRepetition(value, 5)) {
+        errors[key] = "El nombre tiene caracteres repetidos. Verifica que sea válido.";
+      }
+    } else if (type === "textarea") {
+      // Validación mejorada: ≥20 caracteres, sin ser repetitivo
+      if (value.length < 20) {
+        errors[key] = "Describe este campo con al menos 20 caracteres.";
+      } else if (hasExcessiveRepetition(value, 10)) {
+        errors[key] = "El contenido parece ser texto repetitivo. Proporciona una descripción válida.";
+      }
+    } else if (
       key === "cooperative" &&
       (!/[\p{L}]/u.test(value) || value.length < 3)
     )
@@ -97,7 +111,7 @@ function configureValidation() {
       if (key === "deadline" && values.date) el.min = values.date;
     }
     if (NAME_FIELDS.has(key)) {
-      el.pattern = "[\\p{L}\\p{M} .’'\\-()]+";
+      el.pattern = "[\\p{L}\\p{M} .''\\-()]+";
       el.autocomplete = "name";
     }
     if (key === "revision") {
@@ -254,7 +268,7 @@ document.getElementById("closeForm").onclick = closeControl;
 
 // Stop invalid typing and pasting, and still validate saved/programmatic values.
 function allowedTypedValue(field, value) {
-  if (NAME_FIELDS.has(field.name)) return /^[\p{L}\p{M} .’'\-()]*$/u.test(value);
+  if (NAME_FIELDS.has(field.name)) return /^[\p{L}\p{M} .''\-()]*$/u.test(value);
   if (field.name === "revision") return /^\d*$/.test(value);
   return true;
 }
@@ -270,3 +284,116 @@ controlForm.addEventListener("paste", (event) => {
     setText("saveStatus", "El contenido pegado no corresponde al tipo de dato de este campo.");
   }
 });
+
+// VALIDACIÓN DE COHERENCIA ENTRE CAMPOS
+function validateCoherence(values) {
+  const warnings = [];
+  
+  // Si estado es "Verificado", debe haber evidencias
+  if (values.status === "Verificado") {
+    const evidence = String(values.evidence ?? "").trim();
+    if (!evidence || evidence.length < 15) {
+      warnings.push({
+        field: "evidence",
+        type: "warning",
+        message: "⚠ Control marcado como Verificado pero sin evidencias claras.",
+      });
+    }
+    const findings = String(values.findings ?? "").trim();
+    if (!findings || findings.length < 15) {
+      warnings.push({
+        field: "findings",
+        type: "warning",
+        message: "⚠ Control Verificado pero sin resultado de revisión documentado.",
+      });
+    }
+  }
+  
+  // Si hay riesgo alto, debe haber acción de mejora
+  if (values.risk && values.risk.length > 100) {
+    // Asumimos que riesgo largo = alto riesgo
+    const improvement = String(values.improvement ?? "").trim();
+    if (!improvement || improvement.length < 15) {
+      warnings.push({
+        field: "improvement",
+        type: "warning",
+        message: "⚠ Se identificó riesgo importante pero sin acción de mejora correspondiente.",
+      });
+    }
+  }
+  
+  // Si aplicabilidad es "No aplica", debe haber justificación
+  if (values.applicability === "No aplica") {
+    const justification = String(values.justification ?? "").trim();
+    if (!justification || justification.length < 20) {
+      warnings.push({
+        field: "justification",
+        type: "error",
+        message: "⚠ Debes justificar por qué el control no aplica.",
+      });
+    }
+  }
+  
+  // Si deadline < date, es un error lógico
+  if (values.deadline && values.date && values.deadline < values.date) {
+    warnings.push({
+      field: "deadline",
+      type: "error",
+      message: "⚠ Fecha objetivo anterior a la evaluación. Revisa las fechas.",
+    });
+  }
+  
+  // Si implementación está vacía pero estado es "Implementado"
+  if (values.status === "Implementado") {
+    const implementation = String(values.implementation ?? "").trim();
+    if (!implementation || implementation.length < 15) {
+      warnings.push({
+        field: "implementation",
+        type: "warning",
+        message: "⚠ Estado Implementado pero sin describir las medidas.",
+      });
+    }
+  }
+  
+  return warnings;
+}
+
+function showCoherenceWarnings() {
+  const values = readForm();
+  const warnings = validateCoherence(values);
+  
+  // Limpiar warnings anteriores
+  document.querySelectorAll(".coherence-warning").forEach((el) => el.remove());
+  
+  // Mostrar nuevos warnings
+  warnings.forEach((warning) => {
+    const el = controlForm.elements.namedItem(warning.field);
+    if (!el) return;
+    
+    const warningEl = document.createElement("small");
+    warningEl.className = `coherence-warning warning-${warning.type}`;
+    warningEl.textContent = warning.message;
+    el.after(warningEl);
+  });
+  
+  // Mostrar resumen en saveStatus si hay advertencias
+  if (warnings.length > 0) {
+    const errorCount = warnings.filter((w) => w.type === "error").length;
+    const warningCount = warnings.filter((w) => w.type === "warning").length;
+    let summary = "";
+    if (errorCount > 0) summary += `${errorCount} error(s) lógico(s) · `;
+    if (warningCount > 0) summary += `${warningCount} advertencia(s)`;
+    if (summary) {
+      setText("saveStatus", `⚠ ${summary}`);
+    }
+  }
+}
+
+// Interceptar showValidation para agregar validación de coherencia
+const originalShowValidation = showValidation;
+showValidation = function(report = false) {
+  const result = originalShowValidation(report);
+  showCoherenceWarnings();
+  return result;
+};
+

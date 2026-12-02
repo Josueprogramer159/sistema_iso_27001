@@ -62,3 +62,38 @@ overview();
     }
   });
 })();
+
+// BACKUP Y RESTORE - Event Listeners
+(function() {
+  const downloadBtn = document.getElementById('downloadBackupBtn');
+  const restoreBtn = document.getElementById('restoreBackupBtn');
+  const fileInput = document.getElementById('restoreBackupFile');
+  
+  if (downloadBtn) {
+    downloadBtn.addEventListener('click', () => {
+      downloadBackup();
+    });
+  }
+  
+  if (restoreBtn) {
+    restoreBtn.addEventListener('click', () => {
+      fileInput.click();
+    });
+  }
+  
+  if (fileInput) {
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        restoreBackup(file);
+        // Limpiar el input para permitir seleccionar el mismo archivo de nuevo
+        fileInput.value = '';
+      }
+    });
+  }
+  
+  // Actualizar timestamp del respaldo al cargar
+  if (typeof updateBackupStatus === 'function') {
+    updateBackupStatus();
+  }
+})();

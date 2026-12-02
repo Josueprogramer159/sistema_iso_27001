@@ -140,6 +140,12 @@
             <a href="https://www.iso.org/standard/27001" target="_blank" rel="noopener">ISO/IEC 27001:2022</a> · 
             <a href="https://www.iso.org/standard/75652.html" target="_blank" rel="noopener">ISO/IEC 27002:2022</a>
           </div>
+          <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; align-items: center;">
+            <button type="button" class="backup-btn" id="downloadBackupBtn" title="Descargar copia de seguridad en JSON">💾 Descargar Respaldo</button>
+            <input type="file" id="restoreBackupFile" accept=".json" style="display: none;" />
+            <button type="button" class="backup-btn" id="restoreBackupBtn" title="Restaurar desde archivo de respaldo">📂 Restaurar Respaldo</button>
+            <span class="backup-status">Último: <span id="backupInfo">Nunca</span></span>
+          </div>
         </footer>
       </main>
     </div>

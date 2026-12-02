@@ -161,6 +161,10 @@ function persist() {
       `✓ Guardado Éxito · ${fullDateTime}`,
     );
     renderControls();
+    
+    // Mostrar panel de formularios guardados
+    showSavedFormsPanel();
+    
     return true;
   } catch (e) {
     storageOk = false;

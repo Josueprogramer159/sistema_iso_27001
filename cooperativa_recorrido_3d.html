@@ -142,6 +142,48 @@
       </main>
     </div>
 
+    <!-- Panel flotante de Formularios Guardados -->
+    <div class="saved-forms-panel" id="savedFormsPanel">
+      <div class="saved-forms-header">
+        <h3>Guardado</h3>
+        <button class="saved-forms-close" id="closeSavedForms" aria-label="Cerrar">×</button>
+      </div>
+      <div class="saved-forms-content">
+        <div class="saved-forms-section" data-theme="organizacionales">
+          <div class="saved-forms-section-title">
+            <span class="section-icon">📋</span>
+            <span>Organizacionales</span>
+            <span class="section-count">0</span>
+          </div>
+          <div class="saved-forms-section-list" data-theme="organizacionales"></div>
+        </div>
+        <div class="saved-forms-section" data-theme="personas">
+          <div class="saved-forms-section-title">
+            <span class="section-icon">👥</span>
+            <span>Personas</span>
+            <span class="section-count">0</span>
+          </div>
+          <div class="saved-forms-section-list" data-theme="personas"></div>
+        </div>
+        <div class="saved-forms-section" data-theme="fisicos">
+          <div class="saved-forms-section-title">
+            <span class="section-icon">🏢</span>
+            <span>Físicos</span>
+            <span class="section-count">0</span>
+          </div>
+          <div class="saved-forms-section-list" data-theme="fisicos"></div>
+        </div>
+        <div class="saved-forms-section" data-theme="tecnologicos">
+          <div class="saved-forms-section-title">
+            <span class="section-icon">💻</span>
+            <span>Tecnológicos</span>
+            <span class="section-count">0</span>
+          </div>
+          <div class="saved-forms-section-list" data-theme="tecnologicos"></div>
+        </div>
+      </div>
+    </div>
+
     <dialog class="form-dialog" id="controlDialog" aria-labelledby="formTitle">
       <form id="controlForm">
         <div class="form-head">
@@ -220,6 +262,7 @@
     <script src="cooperativa-assets/pdf-fonts.js"></script>
     <script src="cooperativa-assets/catalog.js"></script>
     <script src="cooperativa-assets/notifications.js"></script>
+    <script src="cooperativa-assets/saved-forms-panel.js"></script>
     <script src="cooperativa-assets/dashboard.js"></script>
     <script src="cooperativa-assets/forms.js"></script>
     <script src="cooperativa-assets/pdf-export.js"></script>

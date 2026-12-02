@@ -116,6 +116,8 @@ function buildControlPdf(control, theme, values) {
   pdf.setTextColor(88, 109, 120);
   pdf.text("ISO/IEC 27001:2022 - Anexo A | Formato individual", left, y + 5);
   y += 15;
+  block("Código del control", clean(control.code));
+  block("Tema / Pilar", clean(theme.title));
   block("Ejemplo orientativo para una cooperativa", control.example);
   block("Evidencia sugerida", control.evidence);
   for (const [key, label, type] of FIELDS) {
@@ -164,10 +166,10 @@ function exportControlPdf() {
     pdf.save("ficha-" + currentControl.code + ".pdf");
     setText(
       "saveStatus",
-      "PDF descargado con los valores actuales de esta ficha",
+      "✓ PDF exportado con toda la información (control, ejemplo, evidencia y datos completados)",
     );
   } catch (e) {
-    setText("saveStatus", "No se pudo generar el PDF. Inténtalo de nuevo.");
+    setText("saveStatus", "⚠ No se pudo generar el PDF. Inténtalo de nuevo.");
     console.error(e);
   } finally {
     button.disabled = false;

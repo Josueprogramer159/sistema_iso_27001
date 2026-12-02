@@ -134,10 +134,10 @@ function loadDemo() {
   dirty = false;
   document.getElementById("demoNotice").hidden = false;
   document.getElementById("loadDemo").textContent = "Volver a mis datos";
-  controlForm.querySelector('button[type="submit"]').disabled = true;
+  controlForm.querySelector('button[type="submit"]').disabled = false;
   setText(
     "saveStatus",
-    "Ejemplo ficticio cargado · Puedes editarlo y exportarlo en PDF",
+    "Ejemplo ficticio cargado · Puedes guardar, editar o exportarlo en PDF",
   );
   guideSay(
     "Este es un ejemplo para exposición. Observa la relación entre riesgo, medida, evidencia y verificación. Los documentos y resultados son simulados.",
@@ -151,11 +151,27 @@ openControl = function (code) {
 const beforeDemoPersist = persist;
 persist = function () {
   if (demoActive) {
-    setText(
-      "saveStatus",
-      "Ejemplo de exposición: expórtalo en PDF o vuelve a tus datos para guardar.",
-    );
-    return false;
+    // Guardar el ejemplo como si fuera datos reales
+    const record = { ...readForm(), savedAt: new Date().toISOString(), isExample: true };
+    const next = { ...records, [currentControl.code]: record };
+    try {
+      localStorage.setItem(STORAGE, JSON.stringify(next));
+      records = next;
+      storageOk = true;
+      setText(
+        "saveStatus",
+        "Ejemplo guardado como referencia · " + new Date().toLocaleTimeString("es"),
+      );
+      renderControls();
+      return true;
+    } catch (e) {
+      storageOk = false;
+      setText(
+        "saveStatus",
+        "No se pudo guardar. Exporta la ficha para conservarla.",
+      );
+      return false;
+    }
   }
   return beforeDemoPersist();
 };
@@ -168,10 +184,10 @@ document.getElementById("closeForm").onclick = closeControl;
 document.getElementById("loadDemo").onclick = loadDemo;
 controlForm.addEventListener("input", () => {
   if (demoActive) {
-    dirty = false;
+    dirty = true;
     setText(
       "saveStatus",
-      "Ejemplo ficticio editado · Listo para exportar en PDF",
+      "Ejemplo ficticio editado · Listo para guardar o exportar en PDF",
     );
   }
 });

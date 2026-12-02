@@ -143,10 +143,22 @@ function persist() {
     records = next;
     storageOk = true;
     dirty = false;
-    showSuccess("✓ Formato guardado exitosamente");
+    
+    // Formato de fecha y hora completa
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("es-ES", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+    const timeStr = now.toLocaleTimeString("es-ES");
+    const fullDateTime = `${dateStr} ${timeStr}`;
+    
+    showSuccess("✓ Guardado Éxito", 3000);
     setText(
       "saveStatus",
-      "✓ Formato guardado en este navegador · " + new Date().toLocaleTimeString("es"),
+      `✓ Guardado Éxito · ${fullDateTime}`,
     );
     renderControls();
     return true;

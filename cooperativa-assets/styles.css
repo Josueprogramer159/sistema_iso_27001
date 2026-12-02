@@ -695,19 +695,19 @@ a {
 /* Notificaciones interactivas */
 .notification-toast {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(0.8);
+  top: 20px;
+  right: 20px;
   display: flex;
   align-items: flex-start;
-  gap: 16px;
-  min-width: 300px;
-  max-width: 500px;
-  padding: 18px 20px;
-  border-radius: 14px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  gap: 12px;
+  min-width: 320px;
+  max-width: 420px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
   z-index: 10000;
   opacity: 0;
+  transform: translateX(400px);
   transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -715,30 +715,30 @@ a {
 
 .notification-toast.show {
   opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
+  transform: translateX(0);
 }
 
 .notification-success {
-  background: linear-gradient(135deg, rgba(76, 175, 80, 0.15) 0%, rgba(66, 165, 70, 0.1) 100%);
-  border-color: rgba(76, 175, 80, 0.4);
+  background: linear-gradient(135deg, rgba(76, 175, 80, 0.2) 0%, rgba(66, 165, 70, 0.15) 100%);
+  border-color: rgba(76, 175, 80, 0.5);
   color: #81c784;
 }
 
 .notification-error {
-  background: linear-gradient(135deg, rgba(239, 83, 80, 0.15) 0%, rgba(229, 57, 53, 0.1) 100%);
-  border-color: rgba(239, 83, 80, 0.4);
+  background: linear-gradient(135deg, rgba(239, 83, 80, 0.2) 0%, rgba(229, 57, 53, 0.15) 100%);
+  border-color: rgba(239, 83, 80, 0.5);
   color: #ef5350;
 }
 
 .notification-warning {
-  background: linear-gradient(135deg, rgba(255, 193, 7, 0.15) 0%, rgba(255, 167, 38, 0.1) 100%);
-  border-color: rgba(255, 193, 7, 0.4);
+  background: linear-gradient(135deg, rgba(255, 193, 7, 0.2) 0%, rgba(255, 167, 38, 0.15) 100%);
+  border-color: rgba(255, 193, 7, 0.5);
   color: #ffc107;
 }
 
 .notification-info {
-  background: linear-gradient(135deg, rgba(0, 212, 255, 0.15) 0%, rgba(0, 188, 212, 0.1) 100%);
-  border-color: rgba(0, 212, 255, 0.4);
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.2) 0%, rgba(0, 188, 212, 0.15) 100%);
+  border-color: rgba(0, 212, 255, 0.5);
   color: #00d4ff;
 }
 
@@ -760,12 +760,12 @@ a {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .notification-text {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.4;
   color: var(--ink);
@@ -775,19 +775,19 @@ a {
   height: 2px;
   border-radius: 1px;
   background: currentColor;
-  opacity: 0.3;
+  opacity: 0.4;
   animation: progressShrink 3s linear forwards;
 }
 
 .notification-close {
   position: relative;
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   border: none;
   background: transparent;
   color: currentColor;
-  font-size: 24px;
+  font-size: 20px;
   line-height: 1;
   padding: 0;
   cursor: pointer;
@@ -796,7 +796,7 @@ a {
   justify-content: center;
   border-radius: 4px;
   transition: all 0.2s ease;
-  opacity: 0.7;
+  opacity: 0.6;
 }
 
 .notification-close:hover {

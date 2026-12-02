@@ -132,13 +132,14 @@ function loadDemo() {
   demoFlag.value = "yes";
   fillFields(demoValues(currentControl, currentTheme));
   dirty = false;
-  document.getElementById("demoNotice").hidden = false;
+  document.getElementById("demoNotice").hidden = true;
   document.getElementById("loadDemo").textContent = "Volver a mis datos";
   controlForm.querySelector('button[type="submit"]').disabled = false;
   setText(
     "saveStatus",
-    "Ejemplo ficticio cargado · Puedes guardar, editar o exportarlo en PDF",
+    "Ejemplo cargado · Puedes guardar, editar o exportarlo",
   );
+  showInfo("Ejemplo ficticio cargado", 2500);
   guideSay(
     "Este es un ejemplo para exposición. Observa la relación entre riesgo, medida, evidencia y verificación. Los documentos y resultados son simulados.",
   );

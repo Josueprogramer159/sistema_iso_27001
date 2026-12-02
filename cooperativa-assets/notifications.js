@@ -35,7 +35,10 @@ function showNotification(message, type = "success", duration = 3000) {
   closeBtn.className = "notification-close";
   closeBtn.innerHTML = "×";
   closeBtn.setAttribute("aria-label", "Cerrar notificación");
-  closeBtn.onclick = () => toast.remove();
+  closeBtn.onclick = () => {
+    toast.classList.remove("show");
+    setTimeout(() => toast.remove(), 300);
+  };
 
   // Armar la notificación
   toast.appendChild(icon);

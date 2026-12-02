@@ -99,14 +99,40 @@ function renderControls() {
     ? items
         .map(
           ({ control, theme, state }) => {
-            const checklistProgress = typeof getChecklistProgress === "function" ? getChecklistProgress(control.code) : null;
-            const checklistBar = checklistProgress && checklistProgress.total > 0 ? `
-              <div class="control-checklist-progress" title="${checklistProgress.completed}/${checklistProgress.total} tareas completadas">
-                <div class="checklist-progress-bar" style="width: ${checklistProgress.percentage}%"></div>
-                <span class="checklist-progress-text">${checklistProgress.percentage}%</span>
-              </div>
-            ` : "";
-            return `<button type="button" class="control-entry state-${state}" data-code="${safe(control.code)}" data-state="${state}"><span class="control-code">${control.code}</span><span class="control-name">${safe(control.title)}</span><span class="control-theme"><i style="background:${theme.color}"></i>${safe(theme.short)}</span>${checklistBar}<span class="control-state">${state === "completa" ? "Completa" : state === "borrador" ? "Borrador" : state === "guardada" ? "Guardada" : "Abrir"}</span></button>`;
+            let progressBar = "";
+            
+            // Si es un control completo, mostrar 100%
+            if (state === "completa") {
+              progressBar = `
+                <div class="control-checklist-progress" title="Control completado - 100%">
+                  <div class="checklist-progress-bar" style="width: 100%"></div>
+                  <span class="checklist-progress-text">100%</span>
+                </div>
+              `;
+            } 
+            // Si hay checklist, mostrar su progreso
+            else if (typeof getChecklistProgress === "function") {
+              const checklistProgress = getChecklistProgress(control.code);
+              if (checklistProgress && checklistProgress.total > 0) {
+                progressBar = `
+                  <div class="control-checklist-progress" title="${checklistProgress.completed}/${checklistProgress.total} tareas completadas">
+                    <div class="checklist-progress-bar" style="width: ${checklistProgress.percentage}%"></div>
+                    <span class="checklist-progress-text">${checklistProgress.percentage}%</span>
+                  </div>
+                `;
+              } else {
+                // Sin checklist: mostrar 0% o basado en si tiene datos guardados
+                const hasData = records[control.code] ? 50 : 0;
+                progressBar = `
+                  <div class="control-checklist-progress" title="${hasData}% avance">
+                    <div class="checklist-progress-bar" style="width: ${hasData}%"></div>
+                    <span class="checklist-progress-text">${hasData}%</span>
+                  </div>
+                `;
+              }
+            }
+            
+            return `<button type="button" class="control-entry state-${state}" data-code="${safe(control.code)}" data-state="${state}"><span class="control-code">${control.code}</span><span class="control-name">${safe(control.title)}</span><span class="control-theme"><i style="background:${theme.color}"></i>${safe(theme.short)}</span>${progressBar}<span class="control-state">${state === "completa" ? "Completa" : state === "borrador" ? "Borrador" : state === "guardada" ? "Guardada" : "Abrir"}</span></button>`;
           }
         )
         .join("")

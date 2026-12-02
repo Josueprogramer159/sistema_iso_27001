@@ -984,6 +984,63 @@ a:hover {
   border-left-color: #f85149;
 }
 
+/* GENERAL CHECKLIST */
+.general-checklist {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+  padding: 16px;
+  background: linear-gradient(135deg, #f0fff4 0%, #e6ffed 100%);
+  border: 2px solid var(--good);
+  border-radius: 8px;
+}
+
+[data-theme="dark"] .general-checklist {
+  background: linear-gradient(135deg, rgba(63, 185, 80, 0.08) 0%, rgba(63, 185, 80, 0.12) 100%);
+  border-color: #3fb950;
+}
+
+.general-checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.general-checkbox {
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  accent-color: var(--good);
+  flex-shrink: 0;
+}
+
+.general-text {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--good);
+  letter-spacing: -0.3px;
+}
+
+.general-status {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--good);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.general-checklist-item input:checked ~ .general-status {
+  opacity: 1;
+}
+
+.general-checklist-item input:checked ~ .general-text {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
 /* DIALOG */
 .form-dialog {
   width: min(950px, 96vw);

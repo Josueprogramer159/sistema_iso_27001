@@ -150,6 +150,41 @@
       </main>
     </div>
 
+    <!-- Modal completo de Formularios Guardados -->
+    <div class="saved-forms-modal-overlay" id="savedFormsModal">
+      <div class="saved-forms-modal">
+        <div class="saved-forms-modal-header">
+          <div>
+            <h2>📋 Mis Formularios Guardados</h2>
+            <div class="saved-forms-modal-stats">
+              <div class="modal-stat-card stat-total">
+                <div class="stat-value">0</div>
+                <div class="stat-label">Total</div>
+              </div>
+              <div class="modal-stat-card stat-complete">
+                <div class="stat-value">0</div>
+                <div class="stat-label">Completos</div>
+              </div>
+              <div class="modal-stat-card stat-partial">
+                <div class="stat-value">0</div>
+                <div class="stat-label">Parciales</div>
+              </div>
+              <div class="modal-stat-card stat-draft">
+                <div class="stat-value">0</div>
+                <div class="stat-label">Borradores</div>
+              </div>
+            </div>
+          </div>
+          <button class="saved-forms-modal-close" id="closeModalSavedForms" aria-label="Cerrar">×</button>
+        </div>
+        
+        <div class="saved-forms-modal-body">
+          <div class="saved-forms-modal-tabs" id="modalSavedFormsTabs"></div>
+          <div class="saved-forms-modal-content" id="modalSavedFormsContent"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- Panel flotante de Formularios Guardados -->
     <div class="saved-forms-panel" id="savedFormsPanel">
       <div class="saved-forms-header">
@@ -274,6 +309,7 @@
     <script src="componentes/notifications.js"></script>
     <script src="componentes/checklists.js"></script>
     <script src="componentes/saved-forms-panel.js"></script>
+    <script src="componentes/saved-forms-modal.js"></script>
     <script src="componentes/dashboard.js"></script>
     <script src="componentes/forms.js"></script>
     <script src="componentes/pdf-export.js"></script>

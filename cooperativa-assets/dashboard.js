@@ -161,6 +161,7 @@ addEventListener("keydown", (event) => {
 function updateCompletedFormsList() {
   const listContainer = document.getElementById("completedFormsList");
   const countElement = document.getElementById("completedCount");
+  const toggle = document.getElementById("completedToggle");
   
   if (!listContainer) return;
   
@@ -171,12 +172,13 @@ function updateCompletedFormsList() {
   DATA.forEach((theme) => {
     completedByTheme[theme.id] = {
       title: theme.title,
+      short: theme.short,
       controls: []
     };
     
     theme.controls.forEach((control) => {
       const record = records[control.code];
-      if (record && record.demo !== "yes" && Object.keys(typeof validateValues === "function" ? validateValues(record) : {}).length === 0) {
+      if (record && record.demo !== "yes") {
         completedByTheme[theme.id].controls.push(control);
         totalCompleted++;
       }
@@ -184,11 +186,13 @@ function updateCompletedFormsList() {
   });
   
   // Actualizar contador
-  if (countElement) countElement.textContent = String(totalCompleted);
+  if (countElement) countElement.textContent = totalCompleted > 0 ? `${totalCompleted} formularios` : "0 formularios";
   
   // Si no hay formularios completados
   if (totalCompleted === 0) {
     listContainer.innerHTML = '<p class="completed-empty">Sin formularios completados</p>';
+    if (toggle) toggle.classList.remove("active");
+    if (listContainer) listContainer.hidden = true;
     return;
   }
   
@@ -199,7 +203,7 @@ function updateCompletedFormsList() {
     if (completed.length === 0) return;
     
     html += `<div class="completed-form-section">`;
-    html += `<div class="completed-form-section-title">${theme.short || theme.title}</div>`;
+    html += `<div class="completed-form-section-title">${theme.short || theme.title} (${completed.length})</div>`;
     
     completed.forEach((control) => {
       const isDraft = records[control.code]?.draft;
@@ -224,3 +228,16 @@ renderControls = function() {
   originalRenderControls();
   updateCompletedFormsList();
 };
+
+// Toggle para expandir/contraer sección de guardados
+document.addEventListener("DOMContentLoaded", () => {
+  const toggle = document.getElementById("completedToggle");
+  const list = document.getElementById("completedFormsList");
+  
+  if (toggle && list) {
+    toggle.addEventListener("click", () => {
+      toggle.classList.toggle("active");
+      list.hidden = !list.hidden;
+    });
+  }
+});

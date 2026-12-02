@@ -32,12 +32,15 @@
         </section>
 
         <section class="completed-forms" aria-labelledby="completedTitle">
-          <div class="completed-heading">
-            <h2 id="completedTitle">Guardados</h2>
-            <span id="completedCount">0</span>
-          </div>
-          <div id="completedFormsList" class="completed-forms-list">
-            <p class="completed-empty">Sin formularios completados</p>
+          <button type="button" class="completed-forms-toggle" id="completedToggle">
+            <span class="toggle-index">📋</span>
+            <div class="toggle-content">
+              <strong>Guardados</strong>
+              <small id="completedCount">0 formularios</small>
+            </div>
+            <span class="toggle-arrow">▼</span>
+          </button>
+          <div id="completedFormsList" class="completed-forms-list" hidden>
           </div>
         </section>
       </aside>

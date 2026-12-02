@@ -1,0 +1,38 @@
+COOPERATIVA SEGURA - GRUPO 1
+PROYECTO INTERACTIVO - ISO/IEC 27001:2022
+
+COMO ABRIR
+1. Guarda este ZIP en tu computadora.
+2. Haz clic derecho y elige Extraer todo.
+3. Entra en la carpeta Cooperativa_Segura_Grupo_1 extraida.
+4. Abre cooperativa_recorrido_3d.html con Google Chrome o Microsoft Edge.
+
+No requiere instalacion ni servidor. Los recursos necesarios estan incluidos.
+No abras el HTML directamente dentro del visor del ZIP.
+Conserva cooperativa-assets al lado del HTML. No muevas solo el HTML.
+
+USO
+- Arrastra la escena para girar y usa la rueda del mouse para el zoom.
+- Al soltar, continua el giro automatico; tambien puedes pausarlo.
+- Selecciona una torre para explorar el tema y sus controles.
+- Completa y guarda las fichas en orden, empezando por A.5.1.
+- Los borradores incompletos no desbloquean fichas posteriores.
+- Usa Cargar ejemplo completo para una demostracion ficticia.
+- Los ejemplos no desbloquean fichas ni reemplazan datos reales.
+- Exportar ficha en PDF descarga la ficha actual.
+
+DATOS GUARDADOS
+Las fichas se guardan localmente en el navegador de cada computadora.
+Los datos guardados por el autor no forman parte de este paquete.
+No hay sincronizacion entre equipos. Exporta los registros y PDF para conservar copias.
+El archivo de registros JSON es una copia de datos; esta version no incluye importacion.
+
+CODIGO
+HTML: estructura principal.
+cooperativa-assets: estilos, catalogo, escena, formularios, validacion, guia,
+ejemplos, generador PDF, biblioteca y fuentes. Incluye un LEEME tecnico.
+
+ALCANCE
+Herramienta educativa de registro de 93 controles del Anexo A.
+No constituye una certificacion ni sustituye la evaluacion de un SGSI.
+Las reglas de secuencia y validacion son reglas de la aplicacion.

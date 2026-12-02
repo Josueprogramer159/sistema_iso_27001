@@ -13,8 +13,24 @@
   color-scheme: light;
 }
 
+[data-theme="dark"] {
+  --bg: #1a1a1a;
+  --panel: #2a2a2a;
+  --ink: #e8e8e8;
+  --muted: #a0a0a0;
+  --line: #404040;
+  --aqua: #00d4ff;
+  --good: #2ecc71;
+  --warn: #f39c12;
+  --danger: #ff6b6b;
+  --sidebar-bg: #1a1a1a;
+  --sidebar-ink: #e8e8e8;
+  color-scheme: dark;
+}
+
 * {
   box-sizing: border-box;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 html, body {
@@ -324,6 +340,39 @@ a:hover {
 
 .primary:active {
   opacity: 0.9;
+}
+
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: var(--ink);
+  font-size: 20px;
+}
+
+.theme-toggle:hover {
+  background: var(--panel);
+  border-color: var(--aqua);
+}
+
+.theme-toggle:active {
+  transform: scale(0.95);
+}
+
+.theme-icon {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+.theme-toggle:hover .theme-icon {
+  transform: rotate(20deg);
 }
 
 .foot {

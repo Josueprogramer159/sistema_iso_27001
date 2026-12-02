@@ -196,14 +196,17 @@ function renderChecklistUI(controlCode) {
   const data = checklistsData[controlCode] || {};
   const progress = getChecklistProgress(controlCode);
 
+  // Verificar si todos están marcados
+  const allCompleted = checklist.tasks.every((task) => data[task.id]);
+
   // Header del checklist
   let html = `
     <div class="checklist-section">
       <div class="checklist-header">
         <div class="checklist-title-group">
           <h3>Plan de Implementación</h3>
-          <label class="checklist-toggle-all">
-            <input type="checkbox" class="checklist-toggle-all-checkbox" id="toggleAllCheckbox" />
+          <label class="checklist-toggle-all ${allCompleted ? "all-completed" : ""}">
+            <input type="checkbox" class="checklist-toggle-all-checkbox" id="toggleAllCheckbox" ${allCompleted ? "checked" : ""} />
             <span class="checklist-toggle-all-text">Marcar todo</span>
           </label>
         </div>
@@ -248,7 +251,7 @@ function renderChecklistUI(controlCode) {
   }
 }
 
-function toggleAllTasks(controlCode, markAll) {
+function toggleAllTasks(controlCode, markAll, silent = false) {
   const checklist = getControlChecklist(controlCode);
   if (!checklist) return;
   
@@ -264,10 +267,12 @@ function toggleAllTasks(controlCode, markAll) {
   persistChecklists();
   renderChecklistUI(controlCode);
   
-  if (markAll) {
-    showSuccess("✓ Todas las tareas marcadas como completadas", 2000);
-  } else {
-    showInfo("Todas las tareas desmarcadas", 1500);
+  if (!silent) {
+    if (markAll) {
+      showSuccess("✓ Todas las tareas marcadas como completadas", 2000);
+    } else {
+      showInfo("Todas las tareas desmarcadas", 1500);
+    }
   }
 }
 

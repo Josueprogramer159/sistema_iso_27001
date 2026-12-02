@@ -178,6 +178,15 @@ persist = function () {
   if (!showValidation(true)) return false;
   const ok = unvalidatedPersist();
   if (ok) {
+    // Si el formulario es válido y el control tiene checklist, marcar todas las tareas
+    if (currentControl && typeof getControlChecklist === "function" && typeof toggleAllTasks === "function") {
+      const checklist = getControlChecklist(currentControl.code);
+      if (checklist) {
+        // Marcar todas las tareas automáticamente al guardar válido
+        toggleAllTasks(currentControl.code, true, true); // true = silent (sin toast)
+      }
+    }
+    
     const next = nextIncomplete();
     document.getElementById("sequenceStatus").textContent = next
       ? `Siguiente ficha: ${next.code} · ${next.title}`

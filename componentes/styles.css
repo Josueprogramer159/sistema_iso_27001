@@ -1749,6 +1749,33 @@ a:hover {
   opacity: 0.8;
 }
 
+.checklist-toggle-all.all-completed {
+  animation: pulse-green 0.6s ease-out;
+}
+
+.checklist-toggle-all.all-completed .checklist-toggle-all-text {
+  color: var(--good);
+  font-weight: 700;
+}
+
+.checklist-toggle-all.all-completed .checklist-toggle-all-checkbox {
+  accent-color: var(--good);
+}
+
+@keyframes pulse-green {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 .checklist-progress {
   display: flex;
   align-items: center;

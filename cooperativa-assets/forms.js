@@ -16,7 +16,7 @@ try {
 }
 const FIELDS = [
   ["revision", "Número de revisión", "number"],
-  ["cooperative", "Cooperativa / agencia", "text"],
+  ["cooperative", "Nombre de la empresa", "text"],
   ["owner", "Responsable del control", "text"],
   [
     "applicability",
@@ -125,7 +125,7 @@ function openControl(code) {
     "saveStatus",
     r.savedAt
       ? "Guardado: " + new Date(r.savedAt).toLocaleString("es")
-      : "Formato vacío · Completa los datos de tu cooperativa",
+      : "Formato vacío · Completa los datos de tu empresa",
   );
   dialog.showModal();
   dialog.scrollTop = 0;

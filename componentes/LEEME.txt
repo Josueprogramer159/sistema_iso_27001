@@ -1,0 +1,33 @@
+COOPERATIVA SEGURA - GRUPO 1
+
+Abrir ../cooperativa_recorrido_3d.html en Chrome o Edge.
+Para copiar o compartir el proyecto, conservar el HTML y la carpeta cooperativa-assets juntos.
+
+ARCHIVOS
+styles.css: presentación adaptable.
+catalog.js: los cuatro temas y 93 controles con ejemplos orientativos.
+scene.js: estado y navegación de la escena.
+forms.js: formulario, almacenamiento local y exportación de registros.
+validation.js: validación, borradores y desbloqueo secuencial.
+pdf-export.js: generación paginada de PDF.
+guide.js: interacción con Nexo y controles del mouse.
+demo.js: ejemplos ficticios y recuperación de datos originales.
+renderer.js: proyección y dibujo de la escena 3D.
+boot.js: inicio, después de cargar las dependencias.
+jspdf.umd.min.js: biblioteca jsPDF, con licencia incluida en el archivo.
+pdf-fonts.js: fuentes incrustadas para los PDF.
+
+VALIDACIONES
+Número de revisión entero de 0 a 999. Nombres con letras, espacios y puntuación habitual.
+Las descripciones admiten números, referencias técnicas y enlaces.
+Fechas reales: evaluación no futura; fecha objetivo no anterior a la evaluación.
+Los controles excluidos requieren justificación y estado No aplica.
+Los borradores y datos antiguos incompletos se conservan, pero no desbloquean fichas.
+La navegación de las torres sigue disponible; el bloqueo se aplica a abrir fichas posteriores.
+
+ALCANCE
+Herramienta de apoyo al registro de controles del Anexo A, no un SGSI completo ni una certificación.
+La secuencia de fichas y las reglas de formato son reglas del programa; no obligaciones de ISO.
+Las evidencias y decisiones deben revisarse por personas competentes según los riesgos y el alcance.
+Los ejemplos no cuentan como fichas completadas ni se guardan sobre datos reales.
+Almacenamiento local en este navegador; exportar registros para conservar una copia.

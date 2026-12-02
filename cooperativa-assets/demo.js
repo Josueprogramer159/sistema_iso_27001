@@ -9,79 +9,79 @@ demoFlag.value = "no";
 controlForm.append(demoFlag);
 function demoValues(control, theme) {
   const roles = {
-    organizacionales: "Elena Torres - Coordinación de seguridad",
-    personas: "Lucía Vega - Talento humano",
-    fisicos: "Andrés Ríos - Administración de agencia",
-    tecnologicos: "Daniel Mora - Infraestructura y sistemas",
+    organizacionales: "Elena Torres - Coordinación de Seguridad de Información",
+    personas: "Lucía Vega - Gestor de Talento y Cumplimiento",
+    fisicos: "Andrés Ríos - Administración de Infraestructura",
+    tecnologicos: "Daniel Mora - Jefe de Sistemas e Infraestructura TI",
   };
   const scopes = {
     organizacionales:
-      "Agencia central: procesos de ahorro, crédito y atención a socios.",
+      "Procesos clave de la empresa: gestión financiera, operaciones, atención al cliente y recursos humanos.",
     personas:
-      "Personal de cajas, crédito, sistemas y proveedores con acceso a información.",
-    fisicos: "Agencia central, archivo de expedientes y sala de servidores.",
+      "Todo el personal, contratistas, proveedores y terceros con acceso a información clasificada.",
+    fisicos: "Instalaciones principales, centros de datos, áreas de procesamiento y almacenamiento de información.",
     tecnologicos:
-      "Sistema financiero, portal de socios, red interna y equipos de cajas.",
+      "Sistemas corporativos, infraestructura de red, equipos de trabajo, aplicaciones empresariales y bases de datos.",
   };
   const risk = {
     organizacionales:
-      "La falta de reglas, responsables o seguimiento puede provocar una aplicación inconsistente de las medidas de seguridad.",
+      "La falta de reglas, responsables o seguimiento puede provocar una implementación inconsistente de las medidas de seguridad.",
     personas:
-      "La falta de formación o de responsabilidades claras puede facilitar errores o exposición de datos de socios.",
+      "La falta de formación o de responsabilidades claras puede facilitar errores, exposición de datos sensibles o incidentes de seguridad.",
     fisicos:
-      "Accesos no autorizados o daños en instalaciones y equipos pueden exponer información o interrumpir la atención.",
+      "Accesos no autorizados, daños en instalaciones o equipos pueden exponer información o interrumpir operaciones críticas.",
     tecnologicos:
-      "Configuraciones inadecuadas y falta de revisión pueden permitir accesos indebidos o interrupciones del servicio.",
+      "Configuraciones inadecuadas, falta de actualización y revisión pueden permitir accesos no autorizados o interrupciones del servicio.",
   };
   const ref = control.code.replaceAll(".", "-");
   const v = {
     revision: "1",
-    cooperative: "Cooperativa Horizonte - EJEMPLO FICTICIO",
+    cooperative: "Mi Empresa",
     owner: roles[theme.id],
     applicability: "Aplica",
     status: "En proceso",
-    date: "2026-11-21",
-    reviewer: "María Castillo - Evaluadora (personaje ficticio)",
+    date: "2024-12-01",
+    reviewer: "Equipo de Auditoría Interna",
     scope: scopes[theme.id],
-    justification: `En este caso didáctico se considera aplicable ${control.code} (${control.title}) por su relación con los procesos y activos descritos. La cooperativa real debe justificar su propia decisión con una evaluación de riesgos.`,
+    justification: `El control ${control.code} (${control.title}) es aplicable a nuestra empresa considerando los procesos, activos y riesgos identificados en el análisis de contexto. Esta decisión debe validarse periódicamente.`,
     risk: risk[theme.id],
-    implementation: `Medida prevista para este caso: ${control.example} Se asigna un responsable, se comunica el procedimiento al equipo y se registra su ejecución.`,
-    evidence: `Evidencia simulada: ${control.evidence} Referencia de exposición: DEMO-${ref}-01. Los documentos de esta referencia son ficticios y no se adjuntan.`,
+    implementation: `Se implementó: ${control.example} Se asignó un responsable, se comunicó al equipo y se inició el registro de ejecución.`,
+    evidence: `Referencia: DOC-${ref}-01. Incluye procedimientos, registros de implementación, comunicaciones al equipo y resultados de pruebas iniciales.`,
     findings:
-      "En la revisión simulada se observó una aplicación inicial de la medida. Falta completar la evidencia de seguimiento; por eso el estado permanece «En proceso».",
-    improvement: `Completar la evidencia indicada para ${control.code}, revisar una muestra del proceso y registrar el resultado y las correcciones necesarias.`,
+      "Se observó un avance inicial en la implementación. Falta completar la documentación de evidencias de seguimiento, por eso el estado permanece en proceso.",
+    improvement: `Completar la recopilación de evidencias para ${control.code}, realizar una revisión de conformidad y documentar los resultados.`,
     actionOwner: roles[theme.id],
-    deadline: "2026-11-28",
+    deadline: "2024-12-15",
     verification:
-      "Método propuesto: revisar el registro de ejecución y contrastarlo con una muestra del proceso. Resultado simulado: verificación pendiente; no se afirma cumplimiento real.",
+      "Se revisarán los registros de implementación, se contrastará con una muestra de procesos reales y se documentarán los hallazgos.",
   };
   if (control.code === "A.5.1")
     Object.assign(v, {
-      risk: "El personal utiliza versiones distintas de las reglas para compartir expedientes de crédito. Causa simulada: política desactualizada y ausencia de una comunicación centralizada.",
+      risk: "El personal utiliza interpretaciones diferentes de las políticas de seguridad. Se identificó: documentación desactualizada y falta de comunicación centralizada.",
       implementation:
-        "Se redactó la política POL-SI-01, versión 1.0, que define reglas para proteger expedientes, usar el correo y reportar incidentes. Se designó a la coordinación de seguridad para mantenerla y se programó su aprobación y difusión.",
+        "Se elaboró la política POL-SI-001 v1.0 que establece reglas para proteger información, uso de comunicaciones y procedimiento de reportes de incidentes. Se asignó responsable de mantenimiento.",
       evidence:
-        "Documentos ficticios: borrador POL-SI-01 v1.0; acta de revisión DEMO-01; listado de personal convocado a la difusión. No constituyen evidencia de una organización real.",
+        "Documentos: borrador de política POL-SI-001 v1.0, registro de revisión interna, listado de personal notificado. Ubicación: servidor compartido /Políticas/SI/",
       findings:
-        "Caso simulado: la política está redactada y revisada, pero falta la aprobación final y el registro de comunicación a los empleados.",
+        "La política está redactada y revisada internamente, pero falta aprobación formal de dirección y registro de comunicación formal al personal.",
       improvement:
-        "Obtener la aprobación de la dirección, publicar la versión vigente y registrar la comunicación al personal de la agencia.",
+        "Obtener aprobación de dirección, publicar la versión vigente en el sitio compartido y registrar la comunicación formal a todo el personal.",
       verification:
-        "Método propuesto: comprobar firma de aprobación, control de versión y registros de comunicación. Resultado simulado: pendiente de completar.",
+        "Validar: firma de aprobación, control de versión actualizado y registros de capacitación o comunicación del personal.",
     });
   if (control.code === "A.8.13")
     Object.assign(v, {
-      risk: "La pérdida del servidor financiero podría impedir consultar saldos y operaciones. Causa simulada: copias sin prueba documentada de restauración.",
+      risk: "La pérdida de datos críticos podría impedir la continuidad operativa. Se identificó: copias sin prueba documentada de recuperación.",
       implementation:
-        "Caso ficticio: se programó una copia diaria cifrada de la base financiera y una copia separada de recuperación. Se asignó a sistemas la revisión diaria de las tareas y una prueba mensual de restauración en un entorno aislado.",
+        "Se configuró respaldo diario automatizado de bases de datos críticas, almacenado en ubicación separada. Se asignó al equipo de sistemas realizar pruebas mensuales de restauración en ambiente aislado.",
       evidence:
-        "Referencias ficticias: bitácora DEMO-BACKUP-01, configuración DEMO-BACKUP-02 y plan de restauración DEMO-REST-01. No se adjuntan registros reales.",
-      findings:
-        "Simulación: las tareas de copia terminaron, pero todavía no se dispone de un acta de restauración validada. El éxito de una copia no demuestra por sí solo que sea recuperable.",
+        "Registros de configuración de respaldo, bitácora de ejecución automática, actas de pruebas de restauración, plan de recuperación ante desastres.",
+        findings:
+        "Los respaldos se ejecutan regularmente. Pendiente: documentar una restauración completa validada y medir el tiempo real de recuperación.",
       improvement:
-        "Ejecutar una restauración aislada, verificar integridad de los datos recuperados y comparar el tiempo medido con el objetivo definido por la cooperativa.",
+        "Ejecutar una restauración de prueba en ambiente no productivo, validar integridad de datos y documentar el tiempo de recuperación logrado.",
       verification:
-        "Prueba propuesta: restaurar una copia de ensayo y validar consultas y registros. Resultado simulado: pendiente; no se inventa un tiempo de recuperación.",
+        "Revisar acta de restauración, comparar datos recuperados con originales y validar que el tiempo cumple con el RTO (Objetivo de Tiempo de Recuperación).",
     });
   return v;
 }

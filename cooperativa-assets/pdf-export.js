@@ -28,8 +28,8 @@ function buildControlPdf(control, theme, values) {
     pdf.setTextColor(255, 255, 255);
     pdf.text(
       values.demo === "yes"
-        ? "COOPERATIVA SEGURA | EJEMPLO FICTICIO"
-        : "COOPERATIVA SEGURA | FICHA DE CONTROL",
+        ? "SISTEMA SGSI | EJEMPLO FICTICIO"
+        : "SISTEMA SGSI | FICHA DE CONTROL",
       left,
       9,
     );
@@ -118,7 +118,7 @@ function buildControlPdf(control, theme, values) {
   y += 15;
   block("Código del control", clean(control.code));
   block("Tema / Pilar", clean(theme.title));
-  block("Ejemplo orientativo para una cooperativa", control.example);
+  block("Ejemplo orientativo para tu empresa", control.example);
   block("Evidencia sugerida", control.evidence);
   for (const [key, label, type] of FIELDS) {
     let value = values[key] || "";
@@ -128,7 +128,7 @@ function buildControlPdf(control, theme, values) {
   }
   block(
     "Referencia y alcance",
-    "Formato de elaboración propia. Ejemplos ilustrativos. La aplicabilidad debe justificarse según los riesgos de la cooperativa. Referencias: ISO/IEC 27001:2022 e ISO/IEC 27002:2022.",
+    "Formato de elaboración propia. Ejemplos ilustrativos. La aplicabilidad debe justificarse según los riesgos de tu empresa. Referencias: ISO/IEC 27001:2022 e ISO/IEC 27002:2022.",
   );
   const total = pdf.getNumberOfPages(),
     stamp = new Date().toLocaleString("es-EC");
@@ -152,8 +152,8 @@ function buildControlPdf(control, theme, values) {
   pdf.setProperties({
     title: control.code + " - " + control.title,
     subject: "Ficha de control - " + theme.title,
-    author: "Cooperativa Segura",
-    creator: "Cooperativa Segura",
+    author: "Sistema SGSI",
+    creator: "Sistema SGSI",
   });
   return pdf;
 }

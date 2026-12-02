@@ -1760,6 +1760,12 @@ a:hover {
   gap: 16px;
 }
 
+.checklist-title-group {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
 .checklist-header h3 {
   margin: 0;
   font-size: 14px;
@@ -1767,6 +1773,37 @@ a:hover {
   color: var(--ink);
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+.checklist-toggle-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checklist-toggle-all-checkbox {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--aqua);
+  flex-shrink: 0;
+}
+
+.checklist-toggle-all-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--aqua);
+  transition: all 0.2s ease;
+}
+
+.checklist-toggle-all-checkbox:checked ~ .checklist-toggle-all-text {
+  color: var(--good);
+}
+
+.checklist-toggle-all:hover .checklist-toggle-all-text {
+  opacity: 0.8;
 }
 
 .checklist-progress {

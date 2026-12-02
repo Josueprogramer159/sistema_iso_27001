@@ -134,11 +134,6 @@ function openControl(code) {
     renderChecklistUI(code);
   }
   
-  // Inicializar checklist general
-  if (typeof initializeGeneralChecklist === "function") {
-    initializeGeneralChecklist(code);
-  }
-  
   dirty = false;
   setText(
     "saveStatus",
@@ -212,9 +207,6 @@ function closeControl() {
   if (dirty && !persist()) return;
   if (typeof resetChecklistContainer === "function") {
     resetChecklistContainer();
-  }
-  if (typeof resetGeneralChecklist === "function") {
-    resetGeneralChecklist();
   }
   dialog.close();
   if (lastFocus?.isConnected) lastFocus.focus();

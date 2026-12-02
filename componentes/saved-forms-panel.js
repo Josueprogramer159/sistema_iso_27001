@@ -1,4 +1,4 @@
-// saved-forms-panel.js | Sistema SGSI - Panel de Formularios Guardados
+// saved-forms-panel.js | Sistema SGSI - Panel de Formularios Guardados (Enhanced)
 function showSavedFormsPanel() {
   const panel = document.getElementById("savedFormsPanel");
   if (!panel) return;
@@ -6,10 +6,12 @@ function showSavedFormsPanel() {
   panel.classList.add("show");
   updateSavedFormsPanel();
   
-  // Auto-cerrar después de 10 segundos
+  // Auto-cerrar después de 15 segundos
   setTimeout(() => {
-    panel.classList.remove("show");
-  }, 10000);
+    if (panel.classList.contains("show")) {
+      panel.classList.remove("show");
+    }
+  }, 15000);
 }
 
 function hideSavedFormsPanel() {
@@ -21,35 +23,51 @@ function updateSavedFormsPanel() {
   const panel = document.getElementById("savedFormsPanel");
   if (!panel) return;
   
-  // Limpiar todas las secciones
-  panel.querySelectorAll(".saved-forms-section-list").forEach(list => {
-    list.innerHTML = "";
-  });
-  
   // Agrupar formularios guardados por tema
   const savedByTheme = {};
+  let totalSaved = 0;
   
   DATA.forEach((theme) => {
-    savedByTheme[theme.id] = [];
+    savedByTheme[theme.id] = {
+      complete: [],
+      draft: [],
+      partial: []
+    };
     
     theme.controls.forEach((control) => {
       const record = records[control.code];
       if (record && record.demo !== "yes") {
-        // Determinar el estado del control
-        const isComplete = !record.draft;
-        const isBlocked = control.locked === true;
-        const isDraft = record.draft;
+        totalSaved++;
         
-        savedByTheme[theme.id].push({
+        // Determinar el estado del control
+        const isDraft = record.draft;
+        const isComplete = !isDraft && record.cooperative && record.owner;
+        
+        const item = {
           code: control.code,
           title: control.title,
           isDraft: isDraft,
           isComplete: isComplete,
-          isBlocked: isBlocked
-        });
+          theme: theme
+        };
+        
+        if (isComplete) {
+          savedByTheme[theme.id].complete.push(item);
+        } else if (isDraft) {
+          savedByTheme[theme.id].draft.push(item);
+        } else {
+          savedByTheme[theme.id].partial.push(item);
+        }
       }
     });
   });
+  
+  // Actualizar header con total
+  const header = panel.querySelector(".saved-forms-header");
+  if (header) {
+    const countSpan = header.querySelector(".total-saved-count");
+    if (countSpan) countSpan.textContent = totalSaved;
+  }
   
   // Renderizar en cada sección
   DATA.forEach((theme) => {
@@ -60,50 +78,78 @@ function updateSavedFormsPanel() {
     const sectionCount = sectionDiv.querySelector(".section-count");
     const items = savedByTheme[theme.id];
     
-    if (sectionCount) sectionCount.textContent = items.length;
+    const totalItems = items.complete.length + items.draft.length + items.partial.length;
+    if (sectionCount) sectionCount.textContent = totalItems;
     
-    if (items.length === 0) {
-      sectionList.innerHTML = '<div style="color: var(--muted); font-size: 11px; padding: 6px; text-align: center; opacity: 0.7;">Sin formularios</div>';
+    if (totalItems === 0) {
+      sectionList.innerHTML = `
+        <div class="empty-state-compact">
+          <span style="font-size: 12px;">Sin formularios</span>
+        </div>
+      `;
       return;
     }
     
     let html = '';
-    items.forEach((item) => {
-      // Determinar clases de estado
-      let statusClass = '';
-      let statusIndicator = '';
-      
-      if (item.isBlocked) {
-        statusClass = 'blocked';
-        statusIndicator = 'blocked';
-      } else if (item.isComplete) {
-        statusClass = 'complete';
-        statusIndicator = 'complete';
-      } else if (item.isDraft) {
-        statusClass = '';
-        statusIndicator = 'draft';
-      } else {
-        statusClass = '';
-        statusIndicator = '';
-      }
-      
+    
+    // Renderizar items completos
+    items.complete.forEach((item) => {
       html += `
-        <div class="saved-form-item ${statusClass}" onclick="openControl('${item.code}')" title="${item.title}">
-          <span class="saved-form-code">${item.code}</span>
-          <span class="saved-form-title">${item.title}</span>
-          <span class="saved-form-status ${statusIndicator}"></span>
+        <div class="saved-form-item item-complete" onclick="openControl('${item.code}')" title="${item.title}">
+          <div class="item-badge complete">✓</div>
+          <div class="item-content">
+            <div class="item-code">${item.code}</div>
+            <div class="item-title">${item.title}</div>
+          </div>
         </div>
       `;
     });
     
-    sectionList.innerHTML = html;
+    // Renderizar items parciales
+    items.partial.forEach((item) => {
+      html += `
+        <div class="saved-form-item item-partial" onclick="openControl('${item.code}')" title="${item.title}">
+          <div class="item-badge partial">◐</div>
+          <div class="item-content">
+            <div class="item-code">${item.code}</div>
+            <div class="item-title">${item.title}</div>
+          </div>
+        </div>
+      `;
+    });
+    
+    // Renderizar drafts
+    items.draft.forEach((item) => {
+      html += `
+        <div class="saved-form-item item-draft" onclick="openControl('${item.code}')" title="${item.title}">
+          <div class="item-badge draft">◇</div>
+          <div class="item-content">
+            <div class="item-code">${item.code}</div>
+            <div class="item-title">${item.title}</div>
+          </div>
+        </div>
+      `;
+    });
+    
+    sectionList.innerHTML = html || '<div class="empty-state-compact"><span>Sin formularios</span></div>';
   });
 }
 
-// Configurar botón de cerrar
+// Configurar interacciones
 document.addEventListener("DOMContentLoaded", () => {
   const closeBtn = document.getElementById("closeSavedForms");
   if (closeBtn) {
     closeBtn.addEventListener("click", hideSavedFormsPanel);
   }
+  
+  // Expandir/colapsar secciones al hacer click en el título
+  document.addEventListener("click", (e) => {
+    const sectionTitle = e.target.closest(".saved-forms-section-title");
+    if (sectionTitle) {
+      const section = sectionTitle.closest(".saved-forms-section");
+      if (section) {
+        section.classList.toggle("collapsed");
+      }
+    }
+  });
 });

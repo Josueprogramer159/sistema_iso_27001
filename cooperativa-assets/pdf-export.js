@@ -130,6 +130,52 @@ function buildControlPdf(control, theme, values) {
     "Referencia y alcance",
     "Formato de elaboración propia. Ejemplos ilustrativos. La aplicabilidad debe justificarse según los riesgos de tu empresa. Referencias: ISO/IEC 27001:2022 e ISO/IEC 27002:2022.",
   );
+  
+  // Agregar sección de firmas
+  if (y + 60 > limit) newPage();
+  
+  y += 10;
+  pdf.setDrawColor(212, 223, 228);
+  pdf.line(left, y, 190, y);
+  y += 10;
+  
+  pdf.setFont("Coop", "bold");
+  pdf.setFontSize(11);
+  pdf.setTextColor(15, 48, 65);
+  pdf.text("FIRMAS Y APROBACIONES", left, y);
+  y += 12;
+  
+  const ownerName = clean(values.owner || "");
+  const reviewerName = clean(values.reviewer || "");
+  
+  // Columna izquierda: Responsable de Control
+  pdf.setFont("Coop", "normal");
+  pdf.setFontSize(9);
+  pdf.setTextColor(29, 84, 97);
+  pdf.line(left, y + 25, left + 75, y + 25);
+  pdf.text("Firma", left + 2, y + 30);
+  pdf.setFont("Coop", "bold");
+  pdf.setFontSize(10);
+  pdf.text(ownerName || "(Sin especificar)", left + 2, y + 36);
+  pdf.setFont("Coop", "normal");
+  pdf.setFontSize(9);
+  pdf.setTextColor(88, 109, 120);
+  pdf.text("Responsable del Control", left + 2, y + 42);
+  
+  // Columna derecha: Evaluado por
+  pdf.setFont("Coop", "normal");
+  pdf.setFontSize(9);
+  pdf.setTextColor(29, 84, 97);
+  pdf.line(left + 95, y + 25, 190, y + 25);
+  pdf.text("Firma", left + 97, y + 30);
+  pdf.setFont("Coop", "bold");
+  pdf.setFontSize(10);
+  pdf.text(reviewerName || "(Sin especificar)", left + 97, y + 36);
+  pdf.setFont("Coop", "normal");
+  pdf.setFontSize(9);
+  pdf.setTextColor(88, 109, 120);
+  pdf.text("Evaluado por", left + 97, y + 42);
+  
   const total = pdf.getNumberOfPages(),
     stamp = new Date().toLocaleString("es-EC");
   for (let page = 1; page <= total; page++) {

@@ -46,8 +46,11 @@ function updateSavedFormsPanel() {
   
   // Renderizar en cada sección
   DATA.forEach((theme) => {
-    const sectionList = panel.querySelector(`[data-theme="${theme.id}"] .saved-forms-section-list`);
-    const sectionCount = panel.querySelector(`[data-theme="${theme.id}"] .section-count`);
+    const sectionDiv = panel.querySelector(`[data-theme="${theme.id}"]`);
+    if (!sectionDiv) return;
+    
+    const sectionList = sectionDiv.querySelector(".saved-forms-section-list");
+    const sectionCount = sectionDiv.querySelector(".section-count");
     const items = savedByTheme[theme.id];
     
     if (sectionCount) sectionCount.textContent = items.length;
@@ -79,6 +82,3 @@ document.addEventListener("DOMContentLoaded", () => {
     closeBtn.addEventListener("click", hideSavedFormsPanel);
   }
 });
-
-// Interceptar persist para mostrar el panel
-const originalPersist = typeof persist === "function" ? persist : () => false;

@@ -157,87 +157,41 @@ addEventListener("keydown", (event) => {
   }
 });
 
-// Actualizar lista de formularios completados en la barra lateral
-function updateCompletedFormsList() {
-  const listContainer = document.getElementById("completedFormsList");
+// Actualizar contador de formularios guardados
+function updateSavedFormsCount() {
   const countElement = document.getElementById("completedCount");
-  const toggle = document.getElementById("completedToggle");
+  if (!countElement) return;
   
-  if (!listContainer) return;
-  
-  // Agrupar formularios completados por tema
-  const completedByTheme = {};
-  let totalCompleted = 0;
+  let totalSaved = 0;
   
   DATA.forEach((theme) => {
-    completedByTheme[theme.id] = {
-      title: theme.title,
-      short: theme.short,
-      controls: []
-    };
-    
     theme.controls.forEach((control) => {
       const record = records[control.code];
       if (record && record.demo !== "yes") {
-        completedByTheme[theme.id].controls.push(control);
-        totalCompleted++;
+        totalSaved++;
       }
     });
   });
   
-  // Actualizar contador
-  if (countElement) countElement.textContent = totalCompleted > 0 ? `${totalCompleted} formularios` : "0 formularios";
-  
-  // Si no hay formularios completados
-  if (totalCompleted === 0) {
-    listContainer.innerHTML = '<p class="completed-empty">Sin formularios completados</p>';
-    if (toggle) toggle.classList.remove("active");
-    if (listContainer) listContainer.hidden = true;
-    return;
-  }
-  
-  // Renderizar formularios agrupados por tema
-  let html = '';
-  DATA.forEach((theme) => {
-    const completed = completedByTheme[theme.id].controls;
-    if (completed.length === 0) return;
-    
-    html += `<div class="completed-form-section">`;
-    html += `<div class="completed-form-section-title">${theme.short || theme.title} (${completed.length})</div>`;
-    
-    completed.forEach((control) => {
-      const isDraft = records[control.code]?.draft;
-      html += `
-        <div class="completed-form-item" onclick="openControl('${control.code}')" title="${control.title}">
-          <span class="completed-form-code">${control.code}</span>
-          <span class="completed-form-title">${control.title}</span>
-          <span class="completed-form-status${isDraft ? ' draft' : ''}"></span>
-        </div>
-      `;
-    });
-    
-    html += `</div>`;
-  });
-  
-  listContainer.innerHTML = html;
+  countElement.textContent = totalSaved > 0 ? `${totalSaved} formularios` : "0 formularios";
 }
 
-// Interceptar renderControls para actualizar también la lista de formularios
+// Interceptar renderControls para actualizar el contador
 const originalRenderControls = typeof renderControls === "function" ? renderControls : () => {};
 renderControls = function() {
   originalRenderControls();
-  updateCompletedFormsList();
+  updateSavedFormsCount();
 };
 
-// Toggle para expandir/contraer sección de guardados
+// Click handler para abrir panel de formularios guardados
 document.addEventListener("DOMContentLoaded", () => {
   const toggle = document.getElementById("completedToggle");
-  const list = document.getElementById("completedFormsList");
   
-  if (toggle && list) {
+  if (toggle) {
     toggle.addEventListener("click", () => {
-      toggle.classList.toggle("active");
-      list.hidden = !list.hidden;
+      if (typeof showSavedFormsPanel === "function") {
+        showSavedFormsPanel();
+      }
     });
   }
 });

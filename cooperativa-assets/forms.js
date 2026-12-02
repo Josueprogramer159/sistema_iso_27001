@@ -143,15 +143,16 @@ function persist() {
     records = next;
     storageOk = true;
     dirty = false;
-    const timestamp = new Date().toLocaleTimeString("es");
+    showSuccess("✓ Formato guardado exitosamente");
     setText(
       "saveStatus",
-      "✓ Formato guardado en este navegador · " + timestamp,
+      "✓ Formato guardado en este navegador · " + new Date().toLocaleTimeString("es"),
     );
     renderControls();
     return true;
   } catch (e) {
     storageOk = false;
+    showError("⚠ No se pudo guardar. Exporta la ficha para conservarla.", 4000);
     setText(
       "saveStatus",
       "⚠ No se pudo guardar. Exporta la ficha para conservarla.",
@@ -210,6 +211,7 @@ document.getElementById("exportControl").onclick = () => {
     },
     `formato-${currentControl.code}.json`,
   );
+  showSuccess("✓ Ficha exportada en JSON con toda la información", 3000);
   setText("saveStatus", "✓ Ficha exportada en JSON con toda la información");
 };
 const exportAll = document.createElement("button");

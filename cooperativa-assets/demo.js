@@ -158,18 +158,12 @@ persist = function () {
       localStorage.setItem(STORAGE, JSON.stringify(next));
       records = next;
       storageOk = true;
-      setText(
-        "saveStatus",
-        "Ejemplo guardado como referencia · " + new Date().toLocaleTimeString("es"),
-      );
+      showSuccess("✓ Ejemplo guardado como referencia", 3000);
       renderControls();
       return true;
     } catch (e) {
       storageOk = false;
-      setText(
-        "saveStatus",
-        "No se pudo guardar. Exporta la ficha para conservarla.",
-      );
+      showError("⚠ No se pudo guardar. Exporta la ficha para conservarla.", 4000);
       return false;
     }
   }

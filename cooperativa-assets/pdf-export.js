@@ -164,11 +164,13 @@ function exportControlPdf() {
   try {
     const pdf = buildControlPdf(currentControl, currentTheme, readForm());
     pdf.save("ficha-" + currentControl.code + ".pdf");
+    showSuccess("✓ PDF exportado con toda la información", 3000);
     setText(
       "saveStatus",
-      "✓ PDF exportado con toda la información (control, ejemplo, evidencia y datos completados)",
+      "✓ PDF exportado con toda la información",
     );
   } catch (e) {
+    showError("⚠ No se pudo generar el PDF. Inténtalo de nuevo.", 4000);
     setText("saveStatus", "⚠ No se pudo generar el PDF. Inténtalo de nuevo.");
     console.error(e);
   } finally {

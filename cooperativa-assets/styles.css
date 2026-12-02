@@ -512,6 +512,117 @@ a {
   font-weight: 800;
   width: 18px;
 }
+
+/* Formularios completados */
+.completed-forms {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.completed-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.completed-heading h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.completed-heading span {
+  color: var(--aqua);
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(139, 92, 246, 0.2);
+  padding: 2px 6px;
+  border-radius: 4px;
+  min-width: 24px;
+  text-align: center;
+}
+.completed-forms-list {
+  display: grid;
+  gap: 6px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.completed-forms-list::-webkit-scrollbar {
+  width: 6px;
+}
+.completed-forms-list::-webkit-scrollbar-track {
+  background: rgba(139, 92, 246, 0.1);
+  border-radius: 3px;
+}
+.completed-forms-list::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.4);
+  border-radius: 3px;
+}
+.completed-forms-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.6);
+}
+.completed-form-section {
+  display: grid;
+  gap: 4px;
+}
+.completed-form-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--aqua);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 0 2px;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+}
+.completed-form-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 12px;
+}
+.completed-form-item:hover {
+  background: rgba(139, 92, 246, 0.2);
+  border-color: rgba(139, 92, 246, 0.4);
+}
+.completed-form-code {
+  font-weight: 700;
+  color: var(--aqua);
+  min-width: 32px;
+  font-size: 11px;
+}
+.completed-form-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+}
+.completed-form-status {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--good);
+  flex-shrink: 0;
+}
+.completed-form-status.draft {
+  background: var(--warn);
+}
+.completed-empty {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  padding: 12px 8px;
+  opacity: 0.7;
+}
 .form-dialog {
   width: min(920px, 96vw);
   max-height: 92vh;

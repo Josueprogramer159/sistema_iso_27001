@@ -156,3 +156,71 @@ addEventListener("keydown", (event) => {
     overview();
   }
 });
+
+// Actualizar lista de formularios completados en la barra lateral
+function updateCompletedFormsList() {
+  const listContainer = document.getElementById("completedFormsList");
+  const countElement = document.getElementById("completedCount");
+  
+  if (!listContainer) return;
+  
+  // Agrupar formularios completados por tema
+  const completedByTheme = {};
+  let totalCompleted = 0;
+  
+  DATA.forEach((theme) => {
+    completedByTheme[theme.id] = {
+      title: theme.title,
+      controls: []
+    };
+    
+    theme.controls.forEach((control) => {
+      const record = records[control.code];
+      if (record && record.demo !== "yes" && Object.keys(typeof validateValues === "function" ? validateValues(record) : {}).length === 0) {
+        completedByTheme[theme.id].controls.push(control);
+        totalCompleted++;
+      }
+    });
+  });
+  
+  // Actualizar contador
+  if (countElement) countElement.textContent = String(totalCompleted);
+  
+  // Si no hay formularios completados
+  if (totalCompleted === 0) {
+    listContainer.innerHTML = '<p class="completed-empty">Sin formularios completados</p>';
+    return;
+  }
+  
+  // Renderizar formularios agrupados por tema
+  let html = '';
+  DATA.forEach((theme) => {
+    const completed = completedByTheme[theme.id].controls;
+    if (completed.length === 0) return;
+    
+    html += `<div class="completed-form-section">`;
+    html += `<div class="completed-form-section-title">${theme.short || theme.title}</div>`;
+    
+    completed.forEach((control) => {
+      const isDraft = records[control.code]?.draft;
+      html += `
+        <div class="completed-form-item" onclick="openControl('${control.code}')" title="${control.title}">
+          <span class="completed-form-code">${control.code}</span>
+          <span class="completed-form-title">${control.title}</span>
+          <span class="completed-form-status${isDraft ? ' draft' : ''}"></span>
+        </div>
+      `;
+    });
+    
+    html += `</div>`;
+  });
+  
+  listContainer.innerHTML = html;
+}
+
+// Interceptar renderControls para actualizar también la lista de formularios
+const originalRenderControls = typeof renderControls === "function" ? renderControls : () => {};
+renderControls = function() {
+  originalRenderControls();
+  updateCompletedFormsList();
+};

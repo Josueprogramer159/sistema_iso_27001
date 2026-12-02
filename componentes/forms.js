@@ -109,45 +109,29 @@ function renderControls() {
                   <span class="checklist-progress-text">100%</span>
                 </div>
               `;
-            } 
-            // Si hay checklist, mostrar su progreso
-            else if (typeof getChecklistProgress === "function") {
-              const checklistProgress = getChecklistProgress(control.code);
-              if (checklistProgress && checklistProgress.total > 0) {
-                // Control con checklist: mostrar % del checklist
-                progressBar = `
-                  <div class="control-checklist-progress" title="${checklistProgress.completed}/${checklistProgress.total} tareas completadas">
-                    <div class="checklist-progress-bar" style="width: ${checklistProgress.percentage}%"></div>
-                    <span class="checklist-progress-text">${checklistProgress.percentage}%</span>
-                  </div>
-                `;
-              } else {
-                // Control sin checklist: calcular % basado en datos y validez
-                const record = records[control.code];
-                let percentage = 0;
-                
-                if (record) {
-                  // Tiene datos guardados: evaluar si está bien completado
-                  if (record.draft) {
-                    percentage = 25; // Borrador
-                  } else if (record.cooperative && record.owner && record.status && record.status !== "Sin evaluar") {
-                    percentage = 75; // Datos principales completos
-                  } else if (record.cooperative && record.owner) {
-                    percentage = 50; // Datos básicos completos
-                  } else {
-                    percentage = 25; // Datos incompletos
-                  }
+            } else {
+              // Sin completar: mostrar % basado en datos
+              const record = records[control.code];
+              let percentage = 0;
+              
+              if (record) {
+                if (record.draft) {
+                  percentage = 25; // Borrador
+                } else if (record.cooperative && record.owner && record.status && record.status !== "Sin evaluar") {
+                  percentage = 75; // Datos completos
+                } else if (record.cooperative && record.owner) {
+                  percentage = 50; // Datos básicos
                 } else {
-                  percentage = 0; // Sin datos
+                  percentage = 25; // Datos incompletos
                 }
-                
-                progressBar = `
-                  <div class="control-checklist-progress" title="${percentage}% avance">
-                    <div class="checklist-progress-bar" style="width: ${percentage}%"></div>
-                    <span class="checklist-progress-text">${percentage}%</span>
-                  </div>
-                `;
               }
+              
+              progressBar = `
+                <div class="control-checklist-progress" title="${percentage}% avance">
+                  <div class="checklist-progress-bar" style="width: ${percentage}%"></div>
+                  <span class="checklist-progress-text">${percentage}%</span>
+                </div>
+              `;
             }
             
             return `<button type="button" class="control-entry state-${state}" data-code="${safe(control.code)}" data-state="${state}"><span class="control-code">${control.code}</span><span class="control-name">${safe(control.title)}</span><span class="control-theme"><i style="background:${theme.color}"></i>${safe(theme.short)}</span>${progressBar}<span class="control-state">${state === "completa" ? "Completa" : state === "borrador" ? "Borrador" : state === "guardada" ? "Guardada" : "Abrir"}</span></button>`;

@@ -35,10 +35,17 @@ function updateSavedFormsPanel() {
     theme.controls.forEach((control) => {
       const record = records[control.code];
       if (record && record.demo !== "yes") {
+        // Determinar el estado del control
+        const isComplete = !record.draft;
+        const isBlocked = control.locked === true;
+        const isDraft = record.draft;
+        
         savedByTheme[theme.id].push({
           code: control.code,
           title: control.title,
-          isDraft: record.draft
+          isDraft: isDraft,
+          isComplete: isComplete,
+          isBlocked: isBlocked
         });
       }
     });
@@ -62,11 +69,29 @@ function updateSavedFormsPanel() {
     
     let html = '';
     items.forEach((item) => {
+      // Determinar clases de estado
+      let statusClass = '';
+      let statusIndicator = '';
+      
+      if (item.isBlocked) {
+        statusClass = 'blocked';
+        statusIndicator = 'blocked';
+      } else if (item.isComplete) {
+        statusClass = 'complete';
+        statusIndicator = 'complete';
+      } else if (item.isDraft) {
+        statusClass = '';
+        statusIndicator = 'draft';
+      } else {
+        statusClass = '';
+        statusIndicator = '';
+      }
+      
       html += `
-        <div class="saved-form-item" onclick="openControl('${item.code}')" title="${item.title}">
+        <div class="saved-form-item ${statusClass}" onclick="openControl('${item.code}')" title="${item.title}">
           <span class="saved-form-code">${item.code}</span>
           <span class="saved-form-title">${item.title}</span>
-          <span class="saved-form-status${item.isDraft ? ' draft' : ''}"></span>
+          <span class="saved-form-status ${statusIndicator}"></span>
         </div>
       `;
     });

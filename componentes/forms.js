@@ -202,7 +202,13 @@ function persist() {
       "saveStatus",
       `✓ Guardado Éxito · ${fullDateTime}`,
     );
+    
+    // Forzar re-renderizado de controles para actualizar estado
     renderControls();
+    updateSavedFormsPanel();
+    if (typeof SAVED_FORMS_MODAL !== "undefined") {
+      SAVED_FORMS_MODAL.updateModalContent();
+    }
     
     // Mostrar panel de formularios guardados
     showSavedFormsPanel();
@@ -346,8 +352,8 @@ function restoreBackup(file) {
     return false;
   }
 
-  if (!file.name.includes("sgsi-backup") || !file.name.endsWith(".json")) {
-    showError("⚠ El archivo debe ser un respaldo SGSI válido", 3000);
+  if (!file.name.endsWith(".json")) {
+    showError("⚠ El archivo debe ser un JSON", 3000);
     return false;
   }
 
@@ -423,23 +429,18 @@ function restoreBackup(file) {
 }
 
 // Iniciar respaldo automático cada vez que se guarda
-const originalPersist = persist;
+// NOTA: persist ya fue reemplazada por validation.js (unvalidatedPersist → persist con validación).
+// Este wrapper final agrega solo el timestamp de backup, sin volver a llamar a persist.
+const _persistWithBackup = persist;
 persist = function () {
-  const result = originalPersist();
+  const result = _persistWithBackup();
   if (result) {
-    // Guardar timestamp del último respaldo automático
     try {
-      const lastBackup = {
-        timestamp: new Date().toISOString(),
-        forms: Object.keys(records).length,
-      };
       localStorage.setItem(
         "cooperativa-iso27001-last-backup",
-        JSON.stringify(lastBackup),
+        JSON.stringify({ timestamp: new Date().toISOString(), forms: Object.keys(records).length }),
       );
-    } catch (e) {
-      // Silent fail
-    }
+    } catch (e) { /* silent */ }
   }
   return result;
 };

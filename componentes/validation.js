@@ -86,7 +86,9 @@ function validateValues(values) {
 }
 function recordComplete(code) {
   const r = records[code];
-  return !!r && r.demo !== "yes" && Object.keys(validateValues(r)).length === 0;
+  if (!r || r.demo === "yes" || r.draft) return false;
+  // Usar la misma validateValues que usa el formulario al guardar
+  return Object.keys(validateValues(r)).length === 0;
 }
 function nextIncomplete() {
   return ORDER.find((c) => !recordComplete(c.code));
@@ -396,7 +398,7 @@ function showCoherenceWarnings() {
 const originalShowValidation = showValidation;
 showValidation = function(report = false) {
   const result = originalShowValidation(report);
-  showCoherenceWarnings();
+  if (result) showCoherenceWarnings(); // solo mostrar advertencias si validación básica pasó
   return result;
 };
 

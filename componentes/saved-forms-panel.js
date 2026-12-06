@@ -1,17 +1,19 @@
 // saved-forms-panel.js | Sistema SGSI - Panel de Formularios Guardados (Enhanced)
+let _savedPanelTimer = null;
+
 function showSavedFormsPanel() {
   const panel = document.getElementById("savedFormsPanel");
   if (!panel) return;
   
-  panel.classList.add("show");
   updateSavedFormsPanel();
+  panel.classList.add("show");
   
-  // Auto-cerrar después de 15 segundos
-  setTimeout(() => {
-    if (panel.classList.contains("show")) {
-      panel.classList.remove("show");
-    }
-  }, 15000);
+  // Cancelar timer previo antes de crear uno nuevo
+  if (_savedPanelTimer) clearTimeout(_savedPanelTimer);
+  _savedPanelTimer = setTimeout(() => {
+    panel.classList.remove("show");
+    _savedPanelTimer = null;
+  }, 6000);
 }
 
 function hideSavedFormsPanel() {
@@ -39,25 +41,21 @@ function updateSavedFormsPanel() {
       if (record && record.demo !== "yes") {
         totalSaved++;
         
-        // Determinar el estado del control
-        const isDraft = record.draft;
-        const isComplete = !isDraft && record.cooperative && record.owner;
+        const isDraft = !!record.draft;
+        // Usar la misma función que valida el formulario
+        const isComplete = !isDraft && typeof recordComplete === "function" && recordComplete(control.code);
         
         const item = {
           code: control.code,
           title: control.title,
-          isDraft: isDraft,
-          isComplete: isComplete,
-          theme: theme
+          isDraft,
+          isComplete,
+          theme
         };
         
-        if (isComplete) {
-          savedByTheme[theme.id].complete.push(item);
-        } else if (isDraft) {
-          savedByTheme[theme.id].draft.push(item);
-        } else {
-          savedByTheme[theme.id].partial.push(item);
-        }
+        if (isComplete)       savedByTheme[theme.id].complete.push(item);
+        else if (isDraft)     savedByTheme[theme.id].draft.push(item);
+        else                  savedByTheme[theme.id].partial.push(item);
       }
     });
   });

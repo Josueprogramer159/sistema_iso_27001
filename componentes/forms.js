@@ -2,17 +2,87 @@
 const dialog = document.getElementById("controlDialog"),
   controlForm = document.getElementById("controlForm");
 const STORAGE = "cooperativa-iso27001-formats-v1";
+const TEMP_STORAGE = "cooperativa-iso27001-temp-draft";
 let records = {},
   storageOk = true,
   currentControl = null,
   currentTheme = null,
   dirty = false,
   lastFocus = null;
+let autoSaveTimer = null;
+
 try {
   const raw = JSON.parse(localStorage.getItem(STORAGE) || "{}");
   if (raw && typeof raw === "object" && !Array.isArray(raw)) records = raw;
 } catch (e) {
   storageOk = false;
+}
+
+// Sistema de autoguardado temporal
+function saveTempDraft() {
+  if (!currentControl) return;
+  
+  try {
+    const formData = readForm();
+    const tempData = {
+      code: currentControl.code,
+      data: formData,
+      timestamp: new Date().toISOString()
+    };
+    
+    localStorage.setItem(TEMP_STORAGE, JSON.stringify(tempData));
+    console.log(`💾 Autoguardado temporal: ${currentControl.code}`);
+  } catch (e) {
+    console.warn("No se pudo guardar borrador temporal:", e);
+  }
+}
+
+function loadTempDraft(code) {
+  try {
+    const tempStr = localStorage.getItem(TEMP_STORAGE);
+    if (!tempStr) return null;
+    
+    const tempData = JSON.parse(tempStr);
+    
+    // Solo cargar si es del mismo control
+    if (tempData.code === code) {
+      const savedRecord = records[code];
+      
+      // Si no hay datos guardados, usar el temporal
+      if (!savedRecord || !savedRecord.savedAt) return tempData.data;
+      
+      // Si hay datos guardados, comparar fechas
+      const tempDate = new Date(tempData.timestamp);
+      const savedDate = new Date(savedRecord.savedAt);
+      
+      // Si el temporal es más reciente (se editó después del último guardado)
+      if (tempDate > savedDate) {
+        return tempData.data;
+      }
+    }
+    
+    return null;
+  } catch (e) {
+    console.warn("Error al cargar borrador temporal:", e);
+    return null;
+  }
+}
+
+function clearTempDraft() {
+  try {
+    localStorage.removeItem(TEMP_STORAGE);
+  } catch (e) {
+    console.warn("Error al limpiar borrador temporal:", e);
+  }
+}
+
+// Autoguardar cada 3 segundos mientras el usuario escribe
+function scheduleAutoSave() {
+  if (autoSaveTimer) clearTimeout(autoSaveTimer);
+  
+  autoSaveTimer = setTimeout(() => {
+    saveTempDraft();
+  }, 3000); // 3 segundos después de que el usuario deja de escribir
 }
 const FIELDS = [
   ["revision", "Número de revisión", "number"],
@@ -145,7 +215,26 @@ function openControl(code) {
   if (!theme) return;
   currentTheme = theme;
   currentControl = theme.controls.find((c) => c.code === code);
-  const r = records[code] || {};
+  
+  // Intentar cargar borrador temporal primero
+  const tempDraft = loadTempDraft(code);
+  const savedRecord = records[code] || {};
+  
+  // Determinar qué datos usar
+  let r = savedRecord;
+  let usingTempDraft = false;
+  
+  if (tempDraft) {
+    const tempDate = new Date(tempDraft.timestamp || 0);
+    const savedDate = new Date(savedRecord.savedAt || 0);
+    
+    // Si el temporal es más reciente, usarlo
+    if (!savedRecord.savedAt || tempDate > savedDate) {
+      r = tempDraft;
+      usingTempDraft = true;
+    }
+  }
+  
   lastFocus = document.activeElement;
   setText("formCode", `${code} · Formato individual`);
   setText("formTitle", currentControl.title);
@@ -163,19 +252,63 @@ function openControl(code) {
   }
   
   dirty = false;
-  setText(
-    "saveStatus",
-    r.savedAt
-      ? "Guardado: " + new Date(r.savedAt).toLocaleString("es")
-      : "Formato vacío · Completa los datos de tu empresa",
-  );
+  
+  // Mostrar mensaje según el origen de los datos
+  if (usingTempDraft) {
+    setText(
+      "saveStatus",
+      "⚠️ Borrador recuperado automáticamente · No guardado"
+    );
+  } else if (savedRecord.savedAt) {
+    setText(
+      "saveStatus",
+      "Guardado: " + new Date(savedRecord.savedAt).toLocaleString("es")
+    );
+  } else {
+    setText(
+      "saveStatus",
+      "Formato vacío · Completa los datos de tu empresa"
+    );
+  }
+  
   dialog.showModal();
   dialog.scrollTop = 0;
   document.getElementById("closeForm").focus();
+  
+  // Configurar listeners de autoguardado
+  setupAutoSave();
 }
 function readForm() {
   return Object.fromEntries(new FormData(controlForm));
 }
+
+// Configurar sistema de autoguardado
+function setupAutoSave() {
+  // Remover listeners previos para evitar duplicados
+  const inputs = controlForm.querySelectorAll('input, textarea, select');
+  
+  inputs.forEach(input => {
+    // Clonar el input para remover todos los event listeners
+    const newInput = input.cloneNode(true);
+    input.parentNode.replaceChild(newInput, input);
+  });
+  
+  // Agregar nuevos listeners
+  const newInputs = controlForm.querySelectorAll('input, textarea, select');
+  newInputs.forEach(input => {
+    input.addEventListener('input', () => {
+      dirty = true;
+      scheduleAutoSave();
+      setText("saveStatus", "⚠️ Cambios sin guardar · Autoguardando...");
+    });
+    
+    input.addEventListener('change', () => {
+      dirty = true;
+      scheduleAutoSave();
+    });
+  });
+}
+
 function persist() {
   if (!currentControl) return false;
   const record = { ...readForm(), savedAt: new Date().toISOString() };
@@ -185,6 +318,9 @@ function persist() {
     records = next;
     storageOk = true;
     dirty = false;
+    
+    // Limpiar borrador temporal después de guardar exitosamente
+    clearTempDraft();
     
     // Formato de fecha y hora completa
     const now = new Date();
@@ -238,21 +374,54 @@ function downloadJson(payload, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function closeControl() {
+  // Si hay cambios sin guardar, guardar como borrador temporal
+  if (dirty) {
+    saveTempDraft();
+  }
+  
   if (dirty && !persist()) return;
   if (typeof resetChecklistContainer === "function") {
     resetChecklistContainer();
   }
+  
+  // Limpiar timer de autoguardado
+  if (autoSaveTimer) {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = null;
+  }
+  
   dialog.close();
   if (lastFocus?.isConnected) lastFocus.focus();
 }
+
+// Guardar borrador temporal antes de recargar o cerrar la página
+window.addEventListener('beforeunload', (e) => {
+  if (currentControl && dialog.open && dirty) {
+    saveTempDraft();
+    // Algunos navegadores muestran un mensaje de confirmación
+    e.preventDefault();
+    e.returnValue = ''; // Chrome requiere esto
+  }
+});
+
+// Guardar periódicamente en caso de pérdida de conexión
+setInterval(() => {
+  if (currentControl && dialog.open && dirty) {
+    saveTempDraft();
+  }
+}, 30000); // Cada 30 segundos
+
 controlForm.addEventListener("submit", (e) => {
   e.preventDefault();
   persist();
 });
-controlForm.addEventListener("input", () => {
-  dirty = true;
-  setText("saveStatus", "Cambios pendientes · Completa y guarda para avanzar");
-});
+
+// Remover el listener de input general, ahora se maneja en setupAutoSave
+// controlForm.addEventListener("input", () => {
+//   dirty = true;
+//   setText("saveStatus", "Cambios pendientes · Completa y guarda para avanzar");
+// });
+
 document.getElementById("closeForm").onclick = closeControl;
 dialog.addEventListener("cancel", (e) => {
   e.preventDefault();

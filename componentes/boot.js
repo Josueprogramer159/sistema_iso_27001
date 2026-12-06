@@ -1,4 +1,26 @@
-// Start the dashboard after forms, export and validation are ready.
+// CRONOGRAMA - Toggle de vista
+(function() {
+  const btn    = document.getElementById("cronogramaToggle");
+  const panel  = document.getElementById("panel");
+  const panelC = document.getElementById("panelCronograma");
+  if (!btn || !panel || !panelC) return;
+
+  let cronoVisible = false;
+
+  btn.addEventListener("click", () => {
+    cronoVisible = !cronoVisible;
+    panel.hidden  =  cronoVisible;
+    panelC.hidden = !cronoVisible;
+    btn.classList.toggle("active", cronoVisible);
+
+    if (cronoVisible) {
+      renderCronograma();
+      btn.querySelector("strong").textContent = "← Controles";
+    } else {
+      btn.querySelector("strong").textContent = "Cronograma";
+    }
+  });
+})();
 const paintControls = renderControls;
 renderControls = function () {
   paintControls();

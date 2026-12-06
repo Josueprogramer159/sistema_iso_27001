@@ -39,6 +39,13 @@
               <small id="completedCount">0 formularios</small>
             </div>
           </button>
+          <button type="button" class="completed-forms-toggle" id="cronogramaToggle">
+            <span class="toggle-index">📅</span>
+            <div class="toggle-content">
+              <strong>Cronograma</strong>
+              <small>Plan de implementación</small>
+            </div>
+          </button>
         </section>
       </aside>
 
@@ -132,6 +139,11 @@
           </div>
           <p class="control-summary" id="controlSummary" role="status"></p>
           <div class="control-list" id="controlList"></div>
+        </section>
+
+        <!-- CRONOGRAMA -->
+        <section class="panel" id="panelCronograma" hidden>
+          <div id="cronogramaContenedor"></div>
         </section>
 
         <footer class="legal">
@@ -316,6 +328,7 @@
     <script src="componentes/demo.js"></script>
     <script src="componentes/validation.js"></script>
     <script src="componentes/bulk-import.js"></script>
+    <script src="componentes/cronograma.js"></script>
     <script src="componentes/boot.js"></script>
   </body>
 </html>
